@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">a
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -125,9 +125,32 @@
                 box-sizing: border-box;
                 box-shadow: none !important;
                 background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
                 page-break-after: avoid !important;
+            }
+            body:not(.printing-report) #receipt-logo-container {
+                background-color: transparent !important;
+                width: 48px !important;
+                height: 48px !important;
+                border-radius: 8px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body:not(.printing-report) #receipt-logo-img:not(.hidden) {
+                display: block !important;
+                visibility: visible !important;
+                width: 48px !important;
+                height: 48px !important;
+                object-fit: contain !important;
+                filter: grayscale(100%) contrast(130%);
+            }
+            body:not(.printing-report) #receipt-logo-icon:not(.hidden) {
+                display: inline-block !important;
+                visibility: visible !important;
+                color: #000000 !important;
             }
 
             body.printing-report #analysis-report-printable,
@@ -577,7 +600,7 @@
                                 </div>
                             </div>
 
-                            <!-- Scrollable Body: Lokasi Duduk, Daftar Item, Subtotal & Promo (Agar tombol Bayar di bawah selalu tampil penuh) -->
+                            <!-- Scrollable Body: Lokasi Duduk, Daftar Item, Subtotal & Promo -->
                             <div class="flex-1 overflow-y-auto min-h-0 flex flex-col">
                                 <!-- Kolom Lokasi Duduk Pelanggan -->
                                 <div class="px-3.5 py-2.5 bg-teal-50/50 border-b border-gray-100 shrink-0">
@@ -622,7 +645,7 @@
                                 </div>
                             </div>
 
-                            <!-- Sticky Bottom Checkout Footer (Selalu terlihat penuh di HP, Tab & Desktop) -->
+                            <!-- Sticky Bottom Checkout Footer -->
                             <div class="p-3.5 sm:p-4 bg-white border-t border-gray-200/80 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] z-10 shrink-0">
                                 <div class="flex justify-between items-end mb-3">
                                     <span class="font-bold text-gray-500 text-xs sm:text-sm">Total Bayar</span>
@@ -685,7 +708,7 @@
                             <!-- Bar Pencarian & Tombol Kategori Pencarian -->
                             <div class="bg-white p-3.5 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-                                    <!-- Tombol Kategori Pencarian (Dropdown + Cari Kategori) -->
+                                    <!-- Tombol Kategori Pencarian -->
                                     <div class="relative shrink-0" id="product-category-dropdown-wrapper">
                                         <button type="button" id="btn-product-category-dropdown" onclick="toggleProductCategoryDropdown(event)" class="w-full sm:w-auto px-4 py-2.5 bg-sidebar hover:bg-sidebar-dark text-white rounded-xl text-xs font-bold transition flex items-center justify-between sm:justify-start gap-2.5 shadow-sm">
                                             <span class="flex items-center gap-2">
@@ -742,7 +765,7 @@
                             </div>
                         </div>
 
-                        <!-- Kolom Kanan: Master Kategori (Tambah & Hapus Kategori) -->
+                        <!-- Kolom Kanan: Master Kategori -->
                         <div class="xl:col-span-3 bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 p-4 flex flex-col gap-3.5">
                             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                                 <h3 class="text-sm font-extrabold text-gray-800 flex items-center gap-2">
@@ -944,7 +967,32 @@
                 <!-- ==================== 5. REPORTS VIEW ==================== -->
                 <section id="view-reports" class="view-section">
                     <div class="flex flex-col gap-4">
-                        <!-- Tab Switcher: Transaksi Berhasil vs Pesanan Belum Bayar vs Riwayat Pembatalan -->
+                        <!-- Banner Hari Operasional Aktif & Tombol Tutup Transaksi Manual -->
+                        <div class="bg-white p-4 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 border-l-4 border-l-sidebar flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div class="flex items-start sm:items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-teal-50 text-sidebar flex items-center justify-center shrink-0">
+                                    <i class="fas fa-calendar-check text-base"></i>
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Hari Operasional Aktif</span>
+                                        <span id="report-after-midnight-badge" class="hidden px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-extrabold">
+                                            <i class="fas fa-moon mr-1"></i>Lewat Tengah Malam • Belum Tutup Buku
+                                        </span>
+                                    </div>
+                                    <div id="report-active-biz-date" class="text-sm sm:text-base font-extrabold text-gray-800 mt-0.5">-</div>
+                                    <p class="text-[11px] text-gray-500">Semua transaksi hingga ditutup manual tetap tercatat di hari operasional ini agar Analisa Bisnis per hari akurat.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="openCloseBusinessDayModal()" class="w-full md:w-auto px-4 py-2.5 bg-sidebar hover:bg-sidebar-dark text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
+                                    <i class="fas fa-door-closed text-accent-yellow"></i>
+                                    <span>Tutup Transaksi</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tab Switcher -->
                         <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 w-full sm:w-fit">
                             <button onclick="setReportTab('completed')" class="rep-tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition bg-sidebar text-white shadow-sm flex items-center justify-center gap-2" data-tab="completed">
                                 <i class="fas fa-check-circle"></i>
@@ -961,8 +1009,14 @@
                                 <span>Riwayat Pembatalan</span>
                                 <span id="tab-count-cancelled" class="bg-red-100 text-red-600 px-1.5 py-0.5 rounded-md text-[10px]">0</span>
                             </button>
+                            <button onclick="setReportTab('closing')" class="rep-tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition text-gray-500 hover:bg-gray-100 flex items-center justify-center gap-2" data-tab="closing">
+                                <i class="fas fa-book"></i>
+                                <span>Riwayat Tutup Buku</span>
+                                <span id="tab-count-closing" class="bg-teal-100 text-sidebar px-1.5 py-0.5 rounded-md text-[10px]">0</span>
+                            </button>
                         </div>
 
+                        <div id="reports-trx-section" class="flex flex-col gap-4">
                         <!-- Filter Tanggal & Export -->
                         <div class="bg-white p-3.5 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
                             <div class="flex flex-wrap items-center gap-2">
@@ -986,20 +1040,20 @@
                             </div>
                         </div>
 
-                        <!-- Ringkasan & Pemisah Dana per Metode Pembayaran (Klik untuk Filter) -->
+                        <!-- Ringkasan & Pemisah Dana per Metode Pembayaran -->
                         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-                            <!-- Total Semua Metode -->
-                            <button type="button" onclick="setReportMethodFilter('all')" data-method-filter="all" class="rep-method-card text-left bg-white p-3.5 rounded-2xl border-2 border-sidebar shadow-xs transition hover:shadow-sm">
+                            <!-- Total Pengeluaran -->
+                            <button type="button" onclick="navigate('expenses')" title="Klik untuk kelola catatan Pengeluaran" class="text-left bg-white p-3.5 rounded-2xl border-2 border-gray-100 shadow-xs transition hover:border-red-300 hover:shadow-sm">
                                 <div class="flex items-center justify-between mb-1.5">
-                                    <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Semua Metode</span>
-                                    <span class="w-7 h-7 rounded-lg bg-teal-50 text-sidebar flex items-center justify-center text-xs"><i class="fas fa-layer-group"></i></span>
+                                    <span class="text-[11px] font-bold text-red-600 uppercase tracking-wider">Total Pengeluaran</span>
+                                    <span class="w-7 h-7 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-xs"><i class="fas fa-wallet"></i></span>
                                 </div>
-                                <div id="report-total-all" class="text-base sm:text-lg font-extrabold text-gray-800 truncate">Rp 0</div>
-                                <div class="text-[11px] text-gray-400 font-medium mt-0.5"><span id="report-count-all">0</span> transaksi</div>
+                                <div id="report-total-expenses" class="text-base sm:text-lg font-extrabold text-red-600 truncate">Rp 0</div>
+                                <div class="text-[11px] text-gray-400 font-medium mt-0.5"><span id="report-count-expenses">0</span> catatan</div>
                             </button>
 
                             <!-- Total Dana Cash -->
-                            <button type="button" onclick="setReportMethodFilter('Cash')" data-method-filter="Cash" class="rep-method-card text-left bg-white p-3.5 rounded-2xl border-2 border-gray-100 shadow-xs transition hover:border-accent-teal/60 hover:shadow-sm">
+                            <button type="button" onclick="setReportMethodFilter('Cash')" data-method-filter="Cash" title="Klik untuk filter Cash (klik lagi untuk tampilkan semua)" class="rep-method-card text-left bg-white p-3.5 rounded-2xl border-2 border-gray-100 shadow-xs transition hover:border-accent-teal/60 hover:shadow-sm">
                                 <div class="flex items-center justify-between mb-1.5">
                                     <span class="text-[11px] font-bold text-sidebar uppercase tracking-wider">Total Cash</span>
                                     <span class="w-7 h-7 rounded-lg bg-teal-100 text-sidebar flex items-center justify-center text-xs"><i class="fas fa-money-bill-wave"></i></span>
@@ -1009,7 +1063,7 @@
                             </button>
 
                             <!-- Total Dana QRIS -->
-                            <button type="button" onclick="setReportMethodFilter('QRIS')" data-method-filter="QRIS" class="rep-method-card text-left bg-white p-3.5 rounded-2xl border-2 border-gray-100 shadow-xs transition hover:border-accent-blue/60 hover:shadow-sm">
+                            <button type="button" onclick="setReportMethodFilter('QRIS')" data-method-filter="QRIS" title="Klik untuk filter QRIS (klik lagi untuk tampilkan semua)" class="rep-method-card text-left bg-white p-3.5 rounded-2xl border-2 border-gray-100 shadow-xs transition hover:border-accent-blue/60 hover:shadow-sm">
                                 <div class="flex items-center justify-between mb-1.5">
                                     <span class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">Total QRIS</span>
                                     <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs"><i class="fas fa-qrcode"></i></span>
@@ -1058,59 +1112,34 @@
                                 </table>
                             </div>
                         </div>
-                    </div>
-                </section>
-
-                <!-- ==================== 6. EXPENSES VIEW ==================== -->
-                <section id="view-expenses" class="view-section">
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                        <div class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 p-5 h-fit">
-                            <h3 class="text-base font-bold text-gray-800 mb-4 border-b border-gray-100 pb-3">Catat Pengeluaran Baru</h3>
-                            <div class="space-y-3.5">
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-600 mb-1">Tanggal</label>
-                                    <input type="date" id="exp-date" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-accent-teal outline-none transition">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-600 mb-1">Keterangan</label>
-                                    <input type="text" id="exp-desc" placeholder="Contoh: Beli Es Batu" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-accent-teal outline-none transition">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-600 mb-1">Kategori</label>
-                                    <select id="exp-category" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-accent-teal outline-none transition">
-                                        <option value="Bahan Baku Ekstra">Bahan Baku Ekstra</option>
-                                        <option value="Operasional">Operasional (Listrik/Air)</option>
-                                        <option value="Gaji Karyawan">Gaji Karyawan</option>
-                                        <option value="Lain-lain">Lain-lain</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-600 mb-1">Nominal (Rp)</label>
-                                    <input type="number" id="exp-amount" placeholder="0" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-accent-teal outline-none transition">
-                                </div>
-                                <button onclick="addExpense()" class="w-full py-3 bg-sidebar hover:bg-sidebar-dark text-white rounded-xl font-bold transition shadow-sm mt-2 text-sm">
-                                    Simpan Pengeluaran
-                                </button>
-                            </div>
                         </div>
 
-                        <div class="lg:col-span-2 bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 overflow-hidden flex flex-col">
-                            <div class="p-5 border-b border-gray-100 flex justify-between items-center bg-white">
-                                <h3 class="font-bold text-gray-800 text-base">Riwayat Pengeluaran</h3>
-                                <div class="bg-red-50 text-red-600 px-3.5 py-1 rounded-xl font-bold text-xs" id="exp-total-display">Total: Rp 0</div>
+                        <!-- Riwayat Tutup Transaksi (Tutup Buku Harian) -->
+                        <div id="reports-closing-section" class="hidden bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 overflow-hidden">
+                            <div class="p-4 sm:px-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
+                                <div>
+                                    <h3 class="font-bold text-gray-800 text-sm sm:text-base">Riwayat Tutup Transaksi Harian</h3>
+                                    <p class="text-[11px] text-gray-500">Arsip rekap tutup buku manual setiap hari operasional kafe.</p>
+                                </div>
+                                <button type="button" onclick="openCloseBusinessDayModal()" class="px-3.5 py-2 bg-teal-50 hover:bg-sidebar text-sidebar hover:text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 w-fit">
+                                    <i class="fas fa-door-closed"></i> Tutup Buku Sekarang
+                                </button>
                             </div>
-                            <div class="overflow-x-auto flex-1">
-                                <table class="w-full text-left min-w-[540px]">
-                                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left min-w-[780px]">
+                                    <thead class="bg-gray-50 border-b border-gray-100 text-gray-500 text-xs uppercase tracking-wider">
                                         <tr>
-                                            <th class="py-3 px-5 font-semibold">Tanggal</th>
-                                            <th class="py-3 px-5 font-semibold">Keterangan</th>
-                                            <th class="py-3 px-5 font-semibold">Kategori</th>
-                                            <th class="py-3 px-5 font-semibold text-right">Nominal</th>
-                                            <th class="py-3 px-5 font-semibold text-center">Aksi</th>
+                                            <th class="py-3.5 px-5 font-semibold">Hari Operasional</th>
+                                            <th class="py-3.5 px-5 font-semibold">Waktu Tutup</th>
+                                            <th class="py-3.5 px-5 font-semibold">Penutup</th>
+                                            <th class="py-3.5 px-5 font-semibold text-center">Trx / Item</th>
+                                            <th class="py-3.5 px-5 font-semibold text-right">Total Omzet</th>
+                                            <th class="py-3.5 px-5 font-semibold text-right">Cash / QRIS / Debit</th>
+                                            <th class="py-3.5 px-5 font-semibold text-right">Selisih Kas</th>
+                                            <th class="py-3.5 px-5 font-semibold text-center">Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="expense-table-body" class="divide-y divide-gray-50 text-sm"></tbody>
+                                    <tbody id="closing-history-table-body" class="divide-y divide-gray-50 text-sm"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -1647,7 +1676,7 @@
                 <button onclick="closeEditTrxModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-                <!-- Nama Pelanggan (Opsional / Khusus Bayar Nanti) -->
+                <!-- Nama Pelanggan -->
                 <div id="edit-trx-customer-wrap" class="hidden">
                     <label class="block text-xs font-bold text-gray-600 mb-1">Nama Pelanggan / No. Meja</label>
                     <input type="text" id="edit-trx-customer" class="w-full px-3.5 py-2 bg-amber-50/70 border border-amber-200 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-400" placeholder="Contoh: Meja 3 / Budi">
@@ -1721,7 +1750,7 @@
         </div>
     </div>
 
-    <!-- BUSINESS ANALYSIS REPORT MODAL (LIHAT & CETAK LAPORAN) -->
+    <!-- BUSINESS ANALYSIS REPORT MODAL -->
     <div id="analysis-report-modal" class="fixed inset-0 bg-gray-900/60 z-[60] hidden flex items-center justify-center backdrop-blur-xs p-3 sm:p-5">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-100">
             <!-- Modal Top Bar (No Print) -->
@@ -2043,13 +2072,109 @@
         </div>
     </div>
 
+    <!-- CLOSE BUSINESS DAY (TUTUP TRANSAKSI MANUAL) MODAL -->
+    <div id="close-day-modal" class="fixed inset-0 bg-gray-900/55 z-[55] hidden flex items-center justify-center backdrop-blur-xs p-3 sm:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[92dvh] flex flex-col overflow-hidden transform transition-all scale-95 opacity-0 border border-gray-100" id="close-day-modal-content">
+            <div class="p-4 sm:p-5 flex justify-between items-center border-b border-gray-100 bg-sidebar text-white shrink-0">
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg flex items-center gap-2"><i class="fas fa-door-closed text-accent-yellow"></i> Tutup Transaksi Harian</h3>
+                    <p class="text-[11px] text-teal-100 mt-0.5"><span id="close-day-date-label">-</span> &bull; Jam Aktual: <span id="close-day-clock-label">-</span></p>
+                </div>
+                <button type="button" onclick="closeCloseBusinessDayModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="confirmCloseBusinessDay(event)" class="p-5 space-y-4 overflow-y-auto flex-1">
+                <!-- Peringatan Pesanan Belum Bayar -->
+                <div id="close-day-unpaid-warn" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-800 flex items-start gap-2.5">
+                    <i class="fas fa-exclamation-triangle text-amber-500 text-sm mt-0.5 shrink-0"></i>
+                    <div class="flex-1">
+                        <div class="font-extrabold">Masih ada <span id="close-day-unpaid-count">0</span> Pesanan Belum Bayar (<span id="close-day-unpaid-total">Rp 0</span>)</div>
+                        <p class="text-[11px] text-amber-700 mt-0.5">Disarankan melunasi pesanan sebelum tutup buku agar omzet hari ini tercatat lengkap.</p>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Keuangan Hari Operasional -->
+                <div class="bg-teal-50/60 border border-teal-100 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-teal-200/60 pb-2">
+                        <span class="text-xs font-extrabold text-sidebar uppercase tracking-wider">Ringkasan Buku Hari Ini</span>
+                        <span class="text-xs font-bold text-gray-600"><span id="close-day-trx-count">0</span> Trx &bull; <span id="close-day-items-count">0</span> Item</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-gray-600">Total Omzet</span>
+                        <span id="close-day-omzet" class="text-lg font-extrabold text-sidebar">Rp 0</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                        <div class="bg-white rounded-xl p-2 border border-gray-100">
+                            <div class="text-[10px] font-bold text-gray-400">CASH</div>
+                            <div id="close-day-cash" class="text-xs font-extrabold text-sidebar truncate mt-0.5">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-xl p-2 border border-gray-100">
+                            <div class="text-[10px] font-bold text-gray-400">QRIS</div>
+                            <div id="close-day-qris" class="text-xs font-extrabold text-blue-600 truncate mt-0.5">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-xl p-2 border border-gray-100">
+                            <div class="text-[10px] font-bold text-gray-400">DEBIT</div>
+                            <div id="close-day-debit" class="text-xs font-extrabold text-orange-600 truncate mt-0.5">Rp 0</div>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-dashed border-teal-200/80 space-y-1 text-xs">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Modal Cash Awal</span>
+                            <span id="close-day-modalcash" class="font-bold text-gray-800">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Pengeluaran Hari Ini</span>
+                            <span id="close-day-expenses" class="font-bold text-red-600">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-sidebar font-extrabold pt-1">
+                            <span>Estimasi Cash di Laci (Modal + Cash)</span>
+                            <span id="close-day-expected-cash">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hitung Fisik Cash Laci -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="close-day-actual-cash" class="block text-xs font-bold text-gray-600 mb-1">Uang Cash Fisik di Laci (Rp)</label>
+                        <input type="number" id="close-day-actual-cash" oninput="updateCloseDayVariance()" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-800 focus:ring-2 focus:ring-accent-teal outline-none transition" placeholder="0">
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 flex flex-col justify-center">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Selisih Kas Laci</span>
+                        <span id="close-day-variance" class="text-sm font-extrabold text-emerald-600 mt-0.5">Rp 0 (Pas)</span>
+                    </div>
+                </div>
+
+                <!-- Tanggal Hari Operasional Berikutnya -->
+                <div>
+                    <label for="close-day-next-date" class="block text-xs font-bold text-gray-600 mb-1">Hari Operasional Berikutnya <span class="text-red-500">*</span></label>
+                    <input type="date" id="close-day-next-date" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-800 focus:ring-2 focus:ring-accent-teal outline-none transition">
+                    <p class="text-[11px] text-gray-400 mt-1">Transaksi setelah tombol tutup diklik akan otomatis masuk ke tanggal operasional berikutnya.</p>
+                </div>
+
+                <!-- Catatan Tutup Buku -->
+                <div>
+                    <label for="close-day-notes" class="block text-xs font-bold text-gray-600 mb-1">Catatan Tutup Buku (Opsional)</label>
+                    <textarea id="close-day-notes" rows="2" class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:ring-2 focus:ring-accent-teal outline-none transition resize-none" placeholder="Cth: Tutup jam 01:05 WIB, kas laci aman..."></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="closeCloseBusinessDayModal()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-bold text-sm transition">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-sidebar hover:bg-sidebar-dark text-white rounded-xl font-bold text-sm transition shadow-sm flex items-center justify-center gap-1.5">
+                        <i class="fas fa-check-circle"></i> Konfirmasi Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         // --- DATA & STATE MANAGEMENT ---
         const PORTAL_STORAGE_KEY = 'kopikita_portal_auth_v1';
         const RECEIPT_PAPER_STORAGE_KEY = 'kopikita_receipt_paper_v1';
         const CATEGORIES_STORAGE_KEY = 'kopikita_categories_v1';
         const GAS_API_URL_STORAGE_KEY = 'kopikita_gas_api_url_v1';
-        // Opsional: Tempel Web App URL Google Apps Script (/exec) di sini sebelum upload ke GitHub Pages
+        const ACTIVE_BIZ_DATE_STORAGE_KEY = 'kopikita_active_business_date_v1';
+        const CLOSING_LOGS_STORAGE_KEY = 'kopikita_closing_logs_v1';
         const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzWHzclH_jkpRtMlGGLxgfVoHNDxx6C08jjMe_y_ZlUxq9mfseqzchRjVVWYtHg5Dft/exec';
         const DEFAULT_CATEGORIES = ['Coffee', 'Non-Coffee', 'Pastry', 'Dessert', 'Makanan', 'Lainnya'];
 
@@ -2123,11 +2248,41 @@
             return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
         };
 
+        const shiftDateStr = (dateStr, deltaDays) => {
+            const parts = String(dateStr || '').split('-').map(Number);
+            const base = (parts.length === 3 && !parts.some(isNaN))
+                ? new Date(parts[0], parts[1] - 1, parts[2])
+                : new Date();
+            base.setDate(base.getDate() + deltaDays);
+            return toLocalDateStr(base);
+        };
+
+        const formatDateStrLong = (dateStr) => {
+            const parts = String(dateStr || '').split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return dateStr || '-';
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            return d.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        };
+
+        const normalizeDateOnlyStr = (val) => {
+            const s = String(val || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            return toLocalDateStr(val);
+        };
+
         let state = {
             shopName: 'KopiKita',
             shopLogo: null,
             shopAddress: 'Jl. Sudirman No. 123, Jakarta',
             shopPhone: '08123456789',
+            activeBusinessDate: toLocalDateStr(new Date()),
+            closingLogs: [],
+            closingDraftSummary: null,
             currentUser: null,
             selectedPortalRole: 'kasir',
             portalAuth: {
@@ -2187,6 +2342,49 @@
         };
 
         const isCompletedTrx = (t) => !t.status || t.status === 'completed';
+
+        const getActiveBusinessDate = () => {
+            if (state.activeBusinessDate && /^\d{4}-\d{2}-\d{2}$/.test(state.activeBusinessDate)) {
+                return state.activeBusinessDate;
+            }
+            return toLocalDateStr(new Date());
+        };
+
+        const getTrxBusinessDate = (trx) => {
+            if (trx && trx.businessDate && /^\d{4}-\d{2}-\d{2}$/.test(String(trx.businessDate).trim())) {
+                return String(trx.businessDate).trim();
+            }
+            return toLocalDateStr(trx ? trx.date : new Date());
+        };
+
+        function loadLocalBusinessDayState() {
+            try {
+                const savedDate = (localStorage.getItem(ACTIVE_BIZ_DATE_STORAGE_KEY) || '').trim();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(savedDate)) {
+                    state.activeBusinessDate = savedDate;
+                }
+                const savedLogs = localStorage.getItem(CLOSING_LOGS_STORAGE_KEY);
+                if (savedLogs) {
+                    const parsed = JSON.parse(savedLogs);
+                    if (Array.isArray(parsed)) {
+                        state.closingLogs = parsed;
+                    }
+                }
+            } catch (e) {
+                // Abaikan jika localStorage dibatasi
+            }
+        }
+
+        function saveLocalBusinessDayState() {
+            try {
+                if (state.activeBusinessDate) {
+                    localStorage.setItem(ACTIVE_BIZ_DATE_STORAGE_KEY, state.activeBusinessDate);
+                }
+                localStorage.setItem(CLOSING_LOGS_STORAGE_KEY, JSON.stringify(state.closingLogs || []));
+            } catch (e) {
+                // Abaikan jika localStorage dibatasi
+            }
+        }
 
         const formatCurrency = (num) => {
             return new Intl.NumberFormat('id-ID', {
@@ -2370,7 +2568,10 @@
             if (Array.isArray(data.transactions)) {
                 state.transactions = data.transactions.map(t => ({
                     ...t,
-                    date: new Date(t.date)
+                    date: new Date(t.date),
+                    businessDate: (t.businessDate && /^\d{4}-\d{2}-\d{2}$/.test(String(t.businessDate).trim()))
+                        ? String(t.businessDate).trim()
+                        : toLocalDateStr(t.date)
                 }));
             }
             if (Array.isArray(data.expenses)) {
@@ -2379,11 +2580,17 @@
             if (Array.isArray(data.cashModals)) {
                 state.cashModals = data.cashModals;
             }
+            if (Array.isArray(data.closingLogs)) {
+                state.closingLogs = data.closingLogs;
+            }
             if (data.settings) {
                 if (data.settings.shopName) state.shopName = data.settings.shopName;
                 state.shopLogo = data.settings.shopLogo || null;
                 if (data.settings.shopAddress !== undefined) state.shopAddress = data.settings.shopAddress;
                 if (data.settings.shopPhone !== undefined) state.shopPhone = data.settings.shopPhone;
+                if (data.settings.activeBusinessDate && /^\d{4}-\d{2}-\d{2}$/.test(String(data.settings.activeBusinessDate).trim())) {
+                    state.activeBusinessDate = String(data.settings.activeBusinessDate).trim();
+                }
                 if (data.settings.productCategories) {
                     try {
                         const parsedCats = JSON.parse(data.settings.productCategories);
@@ -2395,6 +2602,7 @@
                         // Gunakan kategori default jika gagal parsing
                     }
                 }
+                saveLocalBusinessDayState();
                 syncMissingCategoriesFromProducts();
                 updateBrandingUI();
             }
@@ -2483,7 +2691,6 @@
                 return;
             }
 
-            // Mode GitHub Pages / Hosting Eksternal (Fetch GET JSON API)
             const sep = apiUrl.includes('?') ? '&' : '?';
             fetch(`${apiUrl}${sep}action=getAllData&_t=${Date.now()}`)
                 .then(res => res.json())
@@ -2785,9 +2992,9 @@
         }
 
         function updateGlobalBadges() {
-            const todayStr = toLocalDateStr(new Date());
+            const todayStr = getActiveBusinessDate();
             const validTrx = state.transactions.filter(isCompletedTrx);
-            const todayTrxCount = validTrx.filter(t => toLocalDateStr(t.date) === todayStr).length;
+            const todayTrxCount = validTrx.filter(t => getTrxBusinessDate(t) === todayStr).length;
             const unpaidCount = state.transactions.filter(t => t.status === 'unpaid').length;
             const lowStockCount = state.products.filter(p => p.stock <= 10).length;
 
@@ -2820,23 +3027,20 @@
 
         // --- DASHBOARD & CHARTS ---
         function isToday(dateObjOrStr) {
-            return toLocalDateStr(dateObjOrStr) === toLocalDateStr(new Date());
+            return normalizeDateOnlyStr(dateObjOrStr) === getActiveBusinessDate();
         }
 
         function renderDashboard() {
-            const now = new Date();
+            const activeBizDate = getActiveBusinessDate();
+            const realTodayStr = toLocalDateStr(new Date());
             const dashDateEl = document.getElementById('dash-date');
             if (dashDateEl) {
-                dashDateEl.textContent = now.toLocaleDateString('id-ID', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric'
-                });
+                const label = formatDateStrLong(activeBizDate);
+                dashDateEl.textContent = activeBizDate !== realTodayStr ? `${label} (Buku Aktif)` : label;
             }
 
             const validTrx = state.transactions.filter(isCompletedTrx);
-            const todayTrx = validTrx.filter(t => isToday(t.date));
+            const todayTrx = validTrx.filter(t => getTrxBusinessDate(t) === activeBizDate);
 
             const todayOmzet = todayTrx.reduce((sum, t) => sum + (Number(t.total) || 0), 0);
             let todayHpp = 0;
@@ -2888,11 +3092,9 @@
 
             document.getElementById('dash-laba').textContent = formatCurrency(todayProfit);
 
-            // Hitung perbandingan vs kemarin
-            const yesterday = new Date();
-            yesterday.setDate(yesterday.getDate() - 1);
-            const yesterdayStr = toLocalDateStr(yesterday);
-            const yTrx = validTrx.filter(t => toLocalDateStr(t.date) === yesterdayStr);
+            // Hitung perbandingan vs kemarin (berdasarkan hari operasional aktif)
+            const yesterdayStr = shiftDateStr(activeBizDate, -1);
+            const yTrx = validTrx.filter(t => getTrxBusinessDate(t) === yesterdayStr);
             const yProfit = yTrx.reduce((sum, t) => {
                 const h = t.items.reduce((s, it) => s + ((Number(it.product.hpp) || 0) * it.qty), 0);
                 return sum + ((Number(t.total) || 0) - h);
@@ -2950,19 +3152,19 @@
         function renderDashboardCharts(validTrx, categoryTotals, methodTotals) {
             if (typeof Chart === 'undefined') return;
 
-            // Siapkan data 7 hari terakhir
+            const activeBizDate = getActiveBusinessDate();
             const dayLabels = [];
             const omzetSeries = [];
             const profitSeries = [];
             const hppSeries = [];
 
             for (let i = 6; i >= 0; i--) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                const dStr = toLocalDateStr(d);
+                const dStr = shiftDateStr(activeBizDate, -i);
+                const parts = dStr.split('-').map(Number);
+                const d = new Date(parts[0], parts[1] - 1, parts[2]);
                 dayLabels.push(d.toLocaleDateString('id-ID', { weekday: 'short' }));
 
-                const dayTrx = validTrx.filter(t => toLocalDateStr(t.date) === dStr);
+                const dayTrx = validTrx.filter(t => getTrxBusinessDate(t) === dStr);
                 const dayOmzet = dayTrx.reduce((s, t) => s + (Number(t.total) || 0), 0);
                 const dayHpp = dayTrx.reduce((s, t) => {
                     return s + t.items.reduce((acc, it) => acc + ((Number(it.product.hpp) || 0) * it.qty), 0);
@@ -3697,6 +3899,7 @@
             const transaction = {
                 id: trxId,
                 date: now,
+                businessDate: getActiveBusinessDate(),
                 cashier: state.currentUser ? state.currentUser.username : 'Kasir',
                 customerName: customerName,
                 seatLocation: (state.cartSeatLocation || '').trim(),
@@ -3906,6 +4109,7 @@
             const transaction = {
                 id: trxId,
                 date: now,
+                businessDate: getActiveBusinessDate(),
                 cashier: state.currentUser ? state.currentUser.username : 'Kasir',
                 customerName: '',
                 seatLocation: (state.cartSeatLocation || '').trim(),
@@ -3945,6 +4149,7 @@
         // --- RECEIPT & THERMAL PRINTER LOGIC ---
         function generateReceipt(trx) {
             state.lastReceiptTrx = trx;
+            updateBrandingUI();
             document.getElementById('receipt-id').textContent = trx.id;
             document.getElementById('receipt-date').textContent = formatDate(trx.date);
             document.getElementById('receipt-cashier').textContent = trx.cashier;
@@ -4071,9 +4276,18 @@
             const paperMaxWidth = size === '80mm' ? '74mm' : '54mm';
             const baseFontSize = size === '80mm' ? '12px' : '11px';
 
+            const defaultSvgLogo = `<div style="width:44px;height:44px;border-radius:50%;border:2px solid #000000;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                    <line x1="6" y1="2" x2="6" y2="4"/>
+                    <line x1="10" y1="2" x2="10" y2="4"/>
+                    <line x1="14" y1="2" x2="14" y2="4"/>
+                </svg>
+            </div>`;
             const logoHtml = state.shopLogo
-                ? `<img src="${state.shopLogo}" style="width:42px;height:42px;object-fit:cover;border-radius:50%;margin:0 auto 4px;display:block;" alt="Logo">`
-                : '';
+                ? `<img id="popup-receipt-logo" src="${state.shopLogo}" width="52" height="52" style="width:52px;height:52px;object-fit:contain;margin:0 auto 5px;display:block;filter:grayscale(100%) contrast(130%);-webkit-print-color-adjust:exact;print-color-adjust:exact;" alt="Logo">`
+                : defaultSvgLogo;
             const addressHtml = state.shopAddress
                 ? `<div class="sub">${escapeHtml(state.shopAddress)}</div>`
                 : '';
@@ -4203,6 +4417,8 @@
                 height: auto !important;
                 min-height: 0 !important;
                 overflow: hidden !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             .toolbar { display: none !important; }
             .receipt-page {
@@ -4211,6 +4427,14 @@
                 margin: 0 auto !important;
                 padding: 2mm 2.5mm 3mm !important;
                 box-shadow: none !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            img, svg {
+                display: block !important;
+                visibility: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
         }
     </style>
@@ -4261,7 +4485,6 @@
             if (!targetDoc || !rootEl) return null;
             const rect = rootEl.getBoundingClientRect();
             const pxHeight = Math.max(rect.height || 0, rootEl.scrollHeight || 0);
-            // Konversi piksel CSS (96 DPI) ke milimeter + 6mm ruang sobek di ujung bawah
             const exactHeightMm = Math.max(45, Math.ceil((pxHeight * 25.4) / 96) + 6);
             let styleEl = targetDoc.getElementById('dynamic-page-style');
             if (!styleEl) {
@@ -4338,24 +4561,29 @@
                     btnClose.addEventListener('click', () => printWin.close());
                 }
 
-                // Tunggu logo (jika ada) selesai dimuat agar tinggi tulisan terukur akurat
-                const imgs = Array.from(printWin.document.images || []);
-                const pendingImgs = imgs.filter(img => !img.complete);
-                if (pendingImgs.length > 0) {
-                    let loaded = 0;
-                    const onImgDone = () => {
-                        loaded++;
-                        if (loaded >= pendingImgs.length) {
-                            setTimeout(() => measureAndPrint(true), 120);
+                // Tunggu gambar logo selesai dimuat dan di-decode sebelum mengukur & mencetak
+                const waitForImagesAndPrint = async () => {
+                    const imgs = Array.from(printWin.document.images || []);
+                    await Promise.all(imgs.map(img => {
+                        if (img.complete && img.naturalWidth > 0) {
+                            return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
                         }
-                    };
-                    pendingImgs.forEach(img => {
-                        img.addEventListener('load', onImgDone);
-                        img.addEventListener('error', onImgDone);
-                    });
-                } else {
-                    setTimeout(() => measureAndPrint(true), 220);
-                }
+                        return new Promise(resolve => {
+                            const done = () => {
+                                if (typeof img.decode === 'function') {
+                                    img.decode().catch(() => {}).finally(resolve);
+                                } else {
+                                    resolve();
+                                }
+                            };
+                            img.addEventListener('load', done, { once: true });
+                            img.addEventListener('error', resolve, { once: true });
+                            setTimeout(resolve, 1500);
+                        });
+                    }));
+                    setTimeout(() => measureAndPrint(true), 200);
+                };
+                waitForImagesAndPrint();
             } catch (e) {
                 printReceiptDirect();
             }
@@ -4416,24 +4644,22 @@
             return lines.join('\n');
         }
 
-        function printReceiptRawBT() {
+        async function printReceiptRawBT() {
             const trx = state.lastReceiptTrx;
             if (!trx) {
                 showToast('Tidak ada data struk untuk dicetak.', 'error');
                 return;
             }
 
-            const textPayload = buildReceiptPlainText(trx);
             try {
-                // Encode UTF-8 ke Base64 secara aman
-                const utf8Bytes = new TextEncoder().encode(textPayload);
+                // Gunakan ESC/POS bytes agar logo toko ikut tercetak di RawBT
+                const escPosBytes = await buildEscPosReceiptBytes(trx);
                 let binary = '';
-                for (let i = 0; i < utf8Bytes.length; i++) {
-                    binary += String.fromCharCode(utf8Bytes[i]);
+                for (let i = 0; i < escPosBytes.length; i++) {
+                    binary += String.fromCharCode(escPosBytes[i]);
                 }
                 const encoded = btoa(binary);
 
-                // Gunakan Android Intent URL + target="_blank" agar dapat keluar dari iframe GAS
                 const intentUrl = `intent:base64,${encoded}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
                 const link = document.createElement('a');
                 link.href = intentUrl;
@@ -4479,14 +4705,14 @@
             }
         }
 
-        // --- WEB BLUETOOTH DIRECT ESC/POS PRINTER (TANPA APLIKASI TAMBAHAN) ---
+        // --- WEB BLUETOOTH DIRECT ESC/POS PRINTER ---
         const BT_PRINTER_SERVICES = [
-            '000018f0-0000-1000-8000-00805f9b34fb', // Standar printer thermal BLE (Xprinter, Eppos, Panda, RPP02N)
-            '0000ff00-0000-1000-8000-00805f9b34fb', // Printer thermal China umum
-            '0000ffe0-0000-1000-8000-00805f9b34fb', // Modul BLE HM-10 / JDY
-            '49535343-fe7d-4ae5-8fa9-9fafd205e455', // Microchip ISSC Transparent UART
-            'e7810a71-73ae-499d-8c15-faa9aef0c3f2', // Printer Star / Thermal BLE lainnya
-            '0000ae30-0000-1000-8000-00805f9b34fb'  // Printer thermal mini BLE
+            '000018f0-0000-1000-8000-00805f9b34fb',
+            '0000ff00-0000-1000-8000-00805f9b34fb',
+            '0000ffe0-0000-1000-8000-00805f9b34fb',
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+            'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+            '0000ae30-0000-1000-8000-00805f9b34fb'
         ];
 
         function updateBluetoothStatusUI() {
@@ -4553,7 +4779,6 @@
                     }
                 }
 
-                // Fallback: pindai semua primary services jika UUID tidak standar
                 if (!writableChar && typeof server.getPrimaryServices === 'function') {
                     try {
                         const services = await server.getPrimaryServices();
@@ -4635,7 +4860,118 @@
             return merged;
         }
 
-        function buildEscPosReceiptBytes(trx) {
+        // Konversi logo toko (kustom / ikon default) menjadi perintah ESC/POS Raster Bit Image (GS v 0)
+        function renderShopLogoToEscPosRaster(targetSizePx = 112) {
+            return new Promise((resolve) => {
+                try {
+                    const size = Math.max(48, Math.floor(targetSizePx / 8) * 8);
+                    const defaultSvgDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+                        `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+                            <rect width="128" height="128" fill="#ffffff"/>
+                            <circle cx="64" cy="64" r="56" fill="none" stroke="#000000" stroke-width="6"/>
+                            <g transform="translate(28, 28) scale(3)" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                                <line x1="6" y1="2" x2="6" y2="4"/>
+                                <line x1="10" y1="2" x2="10" y2="4"/>
+                                <line x1="14" y1="2" x2="14" y2="4"/>
+                            </g>
+                        </svg>`
+                    );
+
+                    const src = state.shopLogo || defaultSvgDataUri;
+                    const img = new Image();
+                    if (!src.startsWith('data:')) {
+                        img.crossOrigin = 'anonymous';
+                    }
+
+                    const timer = setTimeout(() => resolve(null), 2500);
+
+                    img.onload = () => {
+                        clearTimeout(timer);
+                        try {
+                            const natW = img.naturalWidth || size;
+                            const natH = img.naturalHeight || size;
+                            const scale = Math.min(size / natW, size / natH);
+                            const drawW = Math.max(16, Math.round(natW * scale));
+                            const drawH = Math.max(16, Math.round(natH * scale));
+                            // Lebar harus kelipatan 8 untuk raster ESC/POS
+                            const canvasW = Math.ceil(drawW / 8) * 8;
+                            const canvasH = drawH;
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = canvasW;
+                            canvas.height = canvasH;
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvasW, canvasH);
+
+                            const offsetX = Math.floor((canvasW - drawW) / 2);
+                            ctx.drawImage(img, offsetX, 0, drawW, drawH);
+
+                            const imgData = ctx.getImageData(0, 0, canvasW, canvasH).data;
+                            const gray = new Float32Array(canvasW * canvasH);
+
+                            for (let i = 0; i < canvasW * canvasH; i++) {
+                                const r = imgData[i * 4];
+                                const g = imgData[i * 4 + 1];
+                                const b = imgData[i * 4 + 2];
+                                const a = imgData[i * 4 + 3] / 255;
+                                // Campur dengan latar putih jika ada transparansi
+                                const lum = (0.299 * r + 0.587 * g + 0.114 * b) * a + 255 * (1 - a);
+                                // Bersihkan latar putih terang agar tidak muncul bintik
+                                gray[i] = lum > 235 ? 255 : (lum < 35 ? 0 : lum);
+                            }
+
+                            // Floyd-Steinberg dithering agar logo tajam di printer thermal 1-bit
+                            const widthBytes = canvasW / 8;
+                            const rasterData = new Uint8Array(widthBytes * canvasH);
+
+                            for (let y = 0; y < canvasH; y++) {
+                                for (let x = 0; x < canvasW; x++) {
+                                    const idx = y * canvasW + x;
+                                    const oldVal = gray[idx];
+                                    const newVal = oldVal < 145 ? 0 : 255;
+                                    const err = oldVal - newVal;
+
+                                    if (newVal === 0) {
+                                        rasterData[y * widthBytes + (x >> 3)] |= (0x80 >> (x & 7));
+                                    }
+
+                                    if (x + 1 < canvasW) gray[idx + 1] += err * (7 / 16);
+                                    if (y + 1 < canvasH) {
+                                        if (x > 0) gray[idx + canvasW - 1] += err * (3 / 16);
+                                        gray[idx + canvasW] += err * (5 / 16);
+                                        if (x + 1 < canvasW) gray[idx + canvasW + 1] += err * (1 / 16);
+                                    }
+                                }
+                            }
+
+                            // Header ESC/POS GS v 0: 1D 76 30 00 xL xH yL yH
+                            const header = new Uint8Array([
+                                0x1D, 0x76, 0x30, 0x00,
+                                widthBytes & 0xFF, (widthBytes >> 8) & 0xFF,
+                                canvasH & 0xFF, (canvasH >> 8) & 0xFF
+                            ]);
+                            resolve(mergeByteChunks([header, rasterData]));
+                        } catch (e) {
+                            resolve(null);
+                        }
+                    };
+
+                    img.onerror = () => {
+                        clearTimeout(timer);
+                        resolve(null);
+                    };
+
+                    img.src = src;
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function buildEscPosReceiptBytes(trx) {
             const width = state.receiptPaperSize === '80mm' ? 42 : 32;
             const sep = '-'.repeat(width);
             const encoder = new TextEncoder();
@@ -4654,8 +4990,15 @@
             // ESC @ (Reset/Initialize printer)
             pushBytes([0x1B, 0x40]);
 
-            // Header Rata Tengah + Tebal + Tinggi Ganda untuk Nama Toko
+            // Rata Tengah + Cetak Logo Toko (Raster Bit Image)
             pushBytes([0x1B, 0x61, 0x01]);
+            const logoRaster = await renderShopLogoToEscPosRaster(state.receiptPaperSize === '80mm' ? 144 : 112);
+            if (logoRaster && logoRaster.length > 0) {
+                chunks.push(logoRaster);
+                pushBytes([0x0A]);
+            }
+
+            // Header Tebal + Tinggi Ganda untuk Nama Toko
             pushBytes([0x1B, 0x45, 0x01]);
             pushBytes([0x1D, 0x21, 0x01]);
             pushText(sanitizeAscii(state.shopName).toUpperCase());
@@ -4664,7 +5007,6 @@
             if (state.shopAddress) pushText(sanitizeAscii(state.shopAddress));
             if (state.shopPhone) pushText('Telp: ' + sanitizeAscii(state.shopPhone));
 
-            // Kembali Rata Kiri
             pushBytes([0x1B, 0x61, 0x00]);
             pushText(sep);
             pushText(padPair(formatDate(trx.date), trx.id));
@@ -4678,7 +5020,6 @@
             }
             pushText(sep);
 
-            // Daftar Item
             (trx.items || []).forEach(it => {
                 const label = sanitizeAscii(it.product.name) + (it.temp ? ` (${sanitizeAscii(it.temp)})` : '');
                 pushBytes([0x1B, 0x45, 0x01]);
@@ -4708,7 +5049,6 @@
                 pushBytes([0x1B, 0x45, 0x00]);
             }
 
-            // Footer Rata Tengah + Feed kertas 4 baris
             pushText('');
             pushBytes([0x1B, 0x61, 0x01]);
             pushText('Terima kasih atas kunjungan Anda!');
@@ -4722,7 +5062,7 @@
             if (!state.btCharacteristic) {
                 throw new Error('Printer belum terhubung.');
             }
-            const chunkSize = 20; // Aman untuk MTU default BLE 4.0 di semua printer thermal
+            const chunkSize = 20;
             for (let i = 0; i < bytes.length; i += chunkSize) {
                 const slice = bytes.slice(i, i + chunkSize);
                 if (state.btCharacteristic.properties.writeWithoutResponse && typeof state.btCharacteristic.writeValueWithoutResponse === 'function') {
@@ -4747,7 +5087,8 @@
             }
 
             try {
-                const bytes = buildEscPosReceiptBytes(trx);
+                showToast('Mengirim logo & struk ke printer Bluetooth...', 'info');
+                const bytes = await buildEscPosReceiptBytes(trx);
                 await sendEscPosBytes(bytes);
                 showToast('Struk berhasil dicetak ke printer Bluetooth!', 'success');
             } catch (err) {
@@ -4790,13 +5131,14 @@
                 showToast('Tidak ada data transaksi untuk diekspor.', 'info');
                 return;
             }
-            const headers = ['No_Trx', 'Tanggal', 'Kasir', 'Pelanggan', 'Lokasi_Duduk', 'Item', 'Subtotal', 'Diskon', 'Keterangan_Diskon', 'Total', 'Metode', 'Status', 'Alasan_Batal'];
+            const headers = ['No_Trx', 'Hari_Operasional', 'Tanggal', 'Kasir', 'Pelanggan', 'Lokasi_Duduk', 'Item', 'Subtotal', 'Diskon', 'Keterangan_Diskon', 'Total', 'Metode', 'Status', 'Alasan_Batal'];
             const escCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
             const rows = list.map(t => {
                 const itemDesc = t.items.map(i => `${i.product.name}${i.temp ? ` (${i.temp})` : ''} x${i.qty}${i.note ? ` [${i.note}]` : ''}`).join('; ');
                 return [
                     t.id,
+                    getTrxBusinessDate(t),
                     formatDate(t.date),
                     t.cashier,
                     t.customerName || '',
@@ -4817,7 +5159,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Transaksi_${state.shopName.replace(/\s+/g, '_')}_${toLocalDateStr(new Date())}.csv`;
+            a.download = `Transaksi_${state.shopName.replace(/\s+/g, '_')}_${getActiveBusinessDate()}.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -5656,7 +5998,6 @@
             const removedProducts = state.products.filter(p => deleteSet.has(p.id));
             state.products = state.products.filter(p => !deleteSet.has(p.id));
 
-            // Bersihkan produk terhapus dari keranjang kasir, seleksi massal, dan kalkulator HPP
             state.cart = state.cart.filter(item => !deleteSet.has(item.product.id));
             state.selectedProductIds = state.selectedProductIds.filter(id => !deleteSet.has(id));
             if (deleteSet.has(state.hppCurrentProductId)) {
@@ -5813,24 +6154,30 @@
         }
 
         // --- REPORTS, EDIT, CANCEL & CSV EXPORT ---
-        function setReportMethodFilter(method) {
-            state.reportMethodFilter = method;
-            if (state.reportTab === 'unpaid' && method !== 'all') {
-                state.reportTab = 'completed';
-                updateReportTabButtonsUI('completed');
-            }
+        function updateReportMethodCardsUI() {
+            const activeMethod = state.reportMethodFilter || 'all';
             document.querySelectorAll('.rep-method-card').forEach(card => {
                 const m = card.dataset.methodFilter;
                 card.classList.remove('border-sidebar', 'border-accent-teal', 'border-accent-blue', 'border-accent-orange', 'bg-teal-50/40', 'bg-blue-50/40', 'bg-orange-50/40');
                 card.classList.add('border-gray-100', 'bg-white');
 
-                if (m === method) {
+                if (m === activeMethod) {
                     card.classList.remove('border-gray-100', 'bg-white');
-                    if (method === 'Cash') card.classList.add('border-accent-teal', 'bg-teal-50/40');
-                    else if (method === 'QRIS') card.classList.add('border-accent-blue', 'bg-blue-50/40');
+                    if (activeMethod === 'Cash') card.classList.add('border-accent-teal', 'bg-teal-50/40');
+                    else if (activeMethod === 'QRIS') card.classList.add('border-accent-blue', 'bg-blue-50/40');
                     else card.classList.add('border-sidebar', 'bg-white');
                 }
             });
+        }
+
+        function setReportMethodFilter(method) {
+            const nextMethod = (state.reportMethodFilter === method && method !== 'all') ? 'all' : method;
+            state.reportMethodFilter = nextMethod;
+            if (state.reportTab === 'unpaid' && nextMethod !== 'all') {
+                state.reportTab = 'completed';
+                updateReportTabButtonsUI('completed');
+            }
+            updateReportMethodCardsUI();
             renderReports();
         }
 
@@ -5858,10 +6205,11 @@
 
         function setReportTab(tab) {
             state.reportTab = tab;
-            if (tab === 'unpaid') {
+            if (tab === 'unpaid' || tab === 'closing') {
                 state.reportMethodFilter = 'all';
             }
             updateReportTabButtonsUI(tab);
+            updateReportMethodCardsUI();
             renderReports();
         }
 
@@ -5877,17 +6225,16 @@
                 }
             });
 
+            const activeBizDate = getActiveBusinessDate();
             const picker = document.getElementById('report-date-picker');
             if (mode === 'today') {
-                state.reportSelectedDate = toLocalDateStr(new Date());
+                state.reportSelectedDate = activeBizDate;
                 if (picker) picker.value = state.reportSelectedDate;
             } else if (mode === 'yesterday') {
-                const d = new Date();
-                d.setDate(d.getDate() - 1);
-                state.reportSelectedDate = toLocalDateStr(d);
+                state.reportSelectedDate = shiftDateStr(activeBizDate, -1);
                 if (picker) picker.value = state.reportSelectedDate;
             } else if (mode === 'date') {
-                state.reportSelectedDate = customDate || (picker ? picker.value : toLocalDateStr(new Date()));
+                state.reportSelectedDate = customDate || (picker ? picker.value : activeBizDate);
             } else {
                 state.reportSelectedDate = null;
                 if (picker) picker.value = '';
@@ -5899,14 +6246,14 @@
             const targetTab = state.reportTab || 'completed';
             const targetDate = state.reportFilterMode === 'all'
                 ? null
-                : (state.reportSelectedDate || toLocalDateStr(new Date()));
+                : (state.reportSelectedDate || getActiveBusinessDate());
 
             return state.transactions.filter(t => {
                 const status = t.status || 'completed';
                 if (targetTab === 'cancelled' && status !== 'cancelled') return false;
                 if (targetTab === 'unpaid' && status !== 'unpaid') return false;
                 if (targetTab === 'completed' && status !== 'completed') return false;
-                if (targetDate && toLocalDateStr(new Date(t.date)) !== targetDate) return false;
+                if (targetDate && getTrxBusinessDate(t) !== targetDate) return false;
                 return true;
             });
         }
@@ -5919,23 +6266,58 @@
             return list;
         }
 
+        function updateOperationalDayBanner() {
+            const activeBizDate = getActiveBusinessDate();
+            const realTodayStr = toLocalDateStr(new Date());
+            const bizDateEl = document.getElementById('report-active-biz-date');
+            const midnightBadge = document.getElementById('report-after-midnight-badge');
+
+            if (bizDateEl) {
+                bizDateEl.textContent = formatDateStrLong(activeBizDate);
+            }
+            if (midnightBadge) {
+                if (realTodayStr > activeBizDate) {
+                    midnightBadge.classList.remove('hidden');
+                } else {
+                    midnightBadge.classList.add('hidden');
+                }
+            }
+        }
+
         function renderReports() {
             const tbody = document.getElementById('transaction-table-body');
             if (!tbody) return;
 
-            if (!state.reportSelectedDate && state.reportFilterMode === 'today') {
-                state.reportSelectedDate = toLocalDateStr(new Date());
+            updateOperationalDayBanner();
+
+            const activeBizDate = getActiveBusinessDate();
+            if (state.reportFilterMode === 'today') {
+                state.reportSelectedDate = activeBizDate;
                 const picker = document.getElementById('report-date-picker');
                 if (picker) picker.value = state.reportSelectedDate;
             }
 
             updateReportTabButtonsUI(state.reportTab || 'completed');
 
+            const trxSection = document.getElementById('reports-trx-section');
+            const closingSection = document.getElementById('reports-closing-section');
+            const badgeClosing = document.getElementById('tab-count-closing');
+            if (badgeClosing) badgeClosing.textContent = (state.closingLogs || []).length;
+
+            if (state.reportTab === 'closing') {
+                trxSection?.classList.add('hidden');
+                closingSection?.classList.remove('hidden');
+                renderClosingHistory();
+            } else {
+                trxSection?.classList.remove('hidden');
+                closingSection?.classList.add('hidden');
+            }
+
             const dateFilterStr = state.reportFilterMode === 'all'
                 ? null
-                : (state.reportSelectedDate || toLocalDateStr(new Date()));
+                : (state.reportSelectedDate || activeBizDate);
             const dateMatchedTrx = dateFilterStr
-                ? state.transactions.filter(t => toLocalDateStr(new Date(t.date)) === dateFilterStr)
+                ? state.transactions.filter(t => getTrxBusinessDate(t) === dateFilterStr)
                 : state.transactions;
             const completedList = dateMatchedTrx.filter(isCompletedTrx);
             const unpaidList = dateMatchedTrx.filter(t => t.status === 'unpaid');
@@ -5950,11 +6332,9 @@
 
             let cashTotal = 0, cashCount = 0;
             let qrisTotal = 0, qrisCount = 0;
-            let allTotal = 0;
 
             completedList.forEach(t => {
                 const nominal = Number(t.total) || 0;
-                allTotal += nominal;
                 if (t.method === 'Cash') {
                     cashTotal += nominal;
                     cashCount++;
@@ -5966,15 +6346,26 @@
 
             const unpaidTotal = unpaidList.reduce((sum, t) => sum + (Number(t.total) || 0), 0);
 
+            const targetReportDate = state.reportSelectedDate || activeBizDate;
+            const matchesReportDate = (dateVal) => {
+                return normalizeDateOnlyStr(dateVal) === targetReportDate;
+            };
+
+            const filteredExpenses = state.reportFilterMode === 'all'
+                ? state.expenses
+                : state.expenses.filter(exp => matchesReportDate(exp.date));
+            const expensesTotal = filteredExpenses.reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0);
+            const expensesCount = filteredExpenses.length;
+
             const filteredModals = state.reportFilterMode === 'all'
                 ? state.cashModals
-                : state.cashModals.filter(mc => mc.date === (state.reportSelectedDate || toLocalDateStr(new Date())));
+                : state.cashModals.filter(mc => matchesReportDate(mc.date));
             const modalCashTotal = filteredModals.reduce((sum, mc) => sum + (Number(mc.amount) || 0), 0);
             const modalCashCount = filteredModals.length;
 
             const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-            setTxt('report-total-all', formatCurrency(allTotal));
-            setTxt('report-count-all', completedList.length);
+            setTxt('report-total-expenses', formatCurrency(expensesTotal));
+            setTxt('report-count-expenses', expensesCount);
             setTxt('report-total-cash', formatCurrency(cashTotal));
             setTxt('report-count-cash', cashCount);
             setTxt('report-total-qris', formatCurrency(qrisTotal));
@@ -6051,7 +6442,10 @@
                         ${isCancelled ? '<span class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-red-100 text-red-600 text-[10px] font-extrabold">DIBATALKAN</span>' : ''}
                         ${isUnpaid ? '<span class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-extrabold"><i class="fas fa-clock mr-1"></i>BELUM BAYAR</span>' : ''}
                     </td>
-                    <td class="py-3.5 px-5 text-gray-500 font-medium text-xs whitespace-nowrap">${formatDate(t.date)}</td>
+                    <td class="py-3.5 px-5 text-gray-500 font-medium text-xs whitespace-nowrap">
+                        <div>${formatDate(t.date)}</div>
+                        ${getTrxBusinessDate(t) !== toLocalDateStr(t.date) ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-teal-50 text-sidebar border border-teal-200/70 text-[10px] font-bold" title="Dicatat pada hari operasional sebelum tutup buku"><i class="fas fa-moon text-[9px] mr-0.5"></i>Buku ${escapeHtml(getTrxBusinessDate(t).split('-').reverse().slice(0, 2).join('/'))}</span>` : ''}
+                    </td>
                     <td class="py-3.5 px-5 max-w-xs">
                         <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
                             ${t.customerName ? `<span class="text-xs font-extrabold text-amber-800"><i class="fas fa-user text-[10px] mr-1"></i>${escapeHtml(t.customerName)}</span>` : ''}
@@ -6091,24 +6485,318 @@
             }).join('');
         }
 
-        // --- CANCEL TRANSACTION LOGIC ---
-        function openCancelTrxModal(trxId) {
-            const trx = state.transactions.find(t => t.id === trxId);
-            if (!trx || trx.status === 'cancelled') return;
+        // --- TUTUP TRANSAKSI MANUAL (CLOSING BUKU HARIAN) ---
+        function computeClosingSummary(bizDate) {
+            const dayTrx = state.transactions.filter(t => getTrxBusinessDate(t) === bizDate);
+            const completed = dayTrx.filter(isCompletedTrx);
+            const unpaid = dayTrx.filter(t => t.status === 'unpaid');
 
-            state.cancelTargetTrxId = trxId;
-            const totalQty = trx.items.reduce((s, i) => s + i.qty, 0);
-            document.getElementById('cancel-trx-id-label').textContent = trx.id;
-            document.getElementById('cancel-trx-summary').textContent = `${totalQty} Item • ${formatCurrency(trx.total)} (${trx.method})`;
-            document.getElementById('cancel-trx-reason-preset').value = 'Pelanggan tidak jadi pesan';
-            const customInput = document.getElementById('cancel-trx-reason-custom');
-            customInput.value = '';
-            customInput.classList.add('hidden');
+            let totalOmzet = 0;
+            let totalItems = 0;
+            let cashTotal = 0;
+            let qrisTotal = 0;
+            let debitTotal = 0;
 
-            const modal = document.getElementById('cancel-trx-modal');
-            const content = document.getElementById('cancel-trx-modal-content');
+            completed.forEach(t => {
+                const nominal = Number(t.total) || 0;
+                totalOmzet += nominal;
+                if (t.method === 'Cash') cashTotal += nominal;
+                else if (t.method === 'QRIS') qrisTotal += nominal;
+                else debitTotal += nominal;
+
+                (t.items || []).forEach(it => {
+                    totalItems += Number(it.qty) || 0;
+                });
+            });
+
+            const unpaidTotal = unpaid.reduce((s, t) => s + (Number(t.total) || 0), 0);
+            const modalCash = state.cashModals
+                .filter(mc => normalizeDateOnlyStr(mc.date) === bizDate)
+                .reduce((s, mc) => s + (Number(mc.amount) || 0), 0);
+            const expenses = state.expenses
+                .filter(exp => normalizeDateOnlyStr(exp.date) === bizDate)
+                .reduce((s, exp) => s + (Number(exp.amount) || 0), 0);
+            const expectedCash = modalCash + cashTotal;
+
+            return {
+                businessDate: bizDate,
+                trxCount: completed.length,
+                totalItems,
+                totalOmzet,
+                cashTotal,
+                qrisTotal,
+                debitTotal,
+                unpaidCount: unpaid.length,
+                unpaidTotal,
+                modalCash,
+                expenses,
+                expectedCash
+            };
+        }
+
+        function openCloseBusinessDayModal() {
+            const bizDate = getActiveBusinessDate();
+            const summary = computeClosingSummary(bizDate);
+            state.closingDraftSummary = summary;
+
+            const now = new Date();
+            const realTodayStr = toLocalDateStr(now);
+            // Jika sudah lewat tengah malam (jam 01:00 hari berikutnya), hari operasional berikutnya otomatis = tanggal hari ini.
+            // Jika tutup sebelum tengah malam, hari operasional berikutnya = besok.
+            const suggestedNextDate = realTodayStr > bizDate ? realTodayStr : shiftDateStr(bizDate, 1);
+
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('close-day-date-label', formatDateStrLong(bizDate));
+            setTxt('close-day-clock-label', formatDate(now));
+            setTxt('close-day-trx-count', summary.trxCount);
+            setTxt('close-day-items-count', summary.totalItems);
+            setTxt('close-day-omzet', formatCurrency(summary.totalOmzet));
+            setTxt('close-day-cash', formatCurrency(summary.cashTotal));
+            setTxt('close-day-qris', formatCurrency(summary.qrisTotal));
+            setTxt('close-day-debit', formatCurrency(summary.debitTotal));
+            setTxt('close-day-modalcash', formatCurrency(summary.modalCash));
+            setTxt('close-day-expenses', formatCurrency(summary.expenses));
+            setTxt('close-day-expected-cash', formatCurrency(summary.expectedCash));
+
+            const unpaidWarn = document.getElementById('close-day-unpaid-warn');
+            if (unpaidWarn) {
+                if (summary.unpaidCount > 0) {
+                    setTxt('close-day-unpaid-count', summary.unpaidCount);
+                    setTxt('close-day-unpaid-total', formatCurrency(summary.unpaidTotal));
+                    unpaidWarn.classList.remove('hidden');
+                } else {
+                    unpaidWarn.classList.add('hidden');
+                }
+            }
+
+            const actualCashInput = document.getElementById('close-day-actual-cash');
+            if (actualCashInput) actualCashInput.value = summary.expectedCash;
+
+            const nextDateInput = document.getElementById('close-day-next-date');
+            if (nextDateInput) nextDateInput.value = suggestedNextDate;
+
+            const notesInput = document.getElementById('close-day-notes');
+            if (notesInput) notesInput.value = '';
+
+            updateCloseDayVariance();
+
+            const modal = document.getElementById('close-day-modal');
+            const content = document.getElementById('close-day-modal-content');
             modal.classList.remove('hidden');
             setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+        }
+
+        function closeCloseBusinessDayModal() {
+            const modal = document.getElementById('close-day-modal');
+            const content = document.getElementById('close-day-modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 250);
+            state.closingDraftSummary = null;
+        }
+
+        function updateCloseDayVariance() {
+            const summary = state.closingDraftSummary;
+            const varianceEl = document.getElementById('close-day-variance');
+            if (!summary || !varianceEl) return;
+
+            const actualVal = parseInt(document.getElementById('close-day-actual-cash')?.value, 10) || 0;
+            const diff = actualVal - summary.expectedCash;
+
+            if (diff === 0) {
+                varianceEl.textContent = 'Rp 0 (Pas)';
+                varianceEl.className = 'text-sm font-extrabold text-emerald-600 mt-0.5';
+            } else if (diff > 0) {
+                varianceEl.textContent = `+${formatCurrency(diff)} (Lebih)`;
+                varianceEl.className = 'text-sm font-extrabold text-blue-600 mt-0.5';
+            } else {
+                varianceEl.textContent = `${formatCurrency(diff)} (Kurang)`;
+                varianceEl.className = 'text-sm font-extrabold text-red-600 mt-0.5';
+            }
+        }
+
+        function confirmCloseBusinessDay(e) {
+            if (e) e.preventDefault();
+            const summary = state.closingDraftSummary;
+            if (!summary) return;
+
+            const nextDate = (document.getElementById('close-day-next-date')?.value || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDate)) {
+                showToast('Pilih tanggal hari operasional berikutnya yang valid!', 'error');
+                return;
+            }
+            if (nextDate <= summary.businessDate) {
+                showToast('Hari operasional berikutnya harus lebih besar dari hari yang ditutup.', 'error');
+                return;
+            }
+
+            const actualCash = parseInt(document.getElementById('close-day-actual-cash')?.value, 10) || 0;
+            const variance = actualCash - summary.expectedCash;
+            const notes = (document.getElementById('close-day-notes')?.value || '').trim();
+            const now = new Date();
+
+            const closingRecord = {
+                id: 'CLS-' + summary.businessDate.replace(/-/g, '') + '-' + String(now.getTime()).slice(-4),
+                businessDate: summary.businessDate,
+                closedAt: now.toISOString(),
+                closedBy: state.currentUser ? state.currentUser.username : 'Kasir',
+                trxCount: summary.trxCount,
+                totalItems: summary.totalItems,
+                totalOmzet: summary.totalOmzet,
+                cashTotal: summary.cashTotal,
+                qrisTotal: summary.qrisTotal,
+                debitTotal: summary.debitTotal,
+                modalCash: summary.modalCash,
+                expenses: summary.expenses,
+                expectedCash: summary.expectedCash,
+                actualCash: actualCash,
+                variance: variance,
+                notes: notes
+            };
+
+            state.closingLogs.push(closingRecord);
+            state.activeBusinessDate = nextDate;
+            state.reportSelectedDate = nextDate;
+            saveLocalBusinessDayState();
+
+            // Sinkronkan ke Google Sheets (simpan arsip tutup buku + perbarui activeBusinessDate di Settings)
+            gasCall('closeBusinessDay', closingRecord, nextDate);
+
+            // Perbarui default input tanggal di halaman Pengeluaran & Modal Cash
+            const expDateEl = document.getElementById('exp-date');
+            if (expDateEl) expDateEl.value = nextDate;
+            const mcDateEl = document.getElementById('mc-date');
+            if (mcDateEl) mcDateEl.value = nextDate;
+
+            closeCloseBusinessDayModal();
+            showToast(`Buku ${formatDateStrLong(summary.businessDate)} resmi ditutup! Hari operasional aktif kini: ${formatDateStrLong(nextDate)}.`, 'success', 4500);
+
+            updateGlobalBadges();
+            renderReports();
+            if (state.currentUser && state.currentUser.role === 'admin') {
+                renderDashboard();
+                renderAnalysis();
+            }
+        }
+
+        function renderClosingHistory() {
+            const tbody = document.getElementById('closing-history-table-body');
+            if (!tbody) return;
+
+            const logs = state.closingLogs || [];
+            if (logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-gray-400 font-medium">Belum ada riwayat tutup transaksi manual.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = [...logs].reverse().map(log => {
+                const variance = Number(log.variance) || 0;
+                let varBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-bold">Pas</span>`;
+                if (variance > 0) varBadge = `<span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 text-xs font-bold">+${formatCurrency(variance)}</span>`;
+                if (variance < 0) varBadge = `<span class="px-2 py-0.5 rounded-md bg-red-100 text-red-600 text-xs font-bold">${formatCurrency(variance)}</span>`;
+
+                return `
+                <tr class="hover:bg-gray-50/80 transition">
+                    <td class="py-3.5 px-5">
+                        <div class="font-bold text-sidebar">${escapeHtml(formatDateStrLong(log.businessDate))}</div>
+                        <div class="text-[10px] text-gray-400 font-mono">${escapeHtml(log.id)}</div>
+                    </td>
+                    <td class="py-3.5 px-5 text-xs text-gray-600 font-medium whitespace-nowrap">${formatDate(log.closedAt)}</td>
+                    <td class="py-3.5 px-5 text-xs font-semibold text-gray-700">${escapeHtml(log.closedBy || 'Kasir')}</td>
+                    <td class="py-3.5 px-5 text-center text-xs font-bold text-gray-700">${log.trxCount || 0} Trx<div class="text-[10px] text-gray-400 font-medium">${log.totalItems || 0} Item</div></td>
+                    <td class="py-3.5 px-5 text-right font-extrabold text-gray-900">${formatCurrency(log.totalOmzet)}</td>
+                    <td class="py-3.5 px-5 text-right text-[11px] space-y-0.5">
+                        <div class="text-sidebar font-bold">Cash: ${formatCurrency(log.cashTotal)}</div>
+                        <div class="text-blue-600 font-semibold">QRIS: ${formatCurrency(log.qrisTotal)}</div>
+                        <div class="text-orange-600 font-semibold">Debit: ${formatCurrency(log.debitTotal)}</div>
+                    </td>
+                    <td class="py-3.5 px-5 text-right">
+                        ${varBadge}
+                        ${log.notes ? `<div class="text-[10px] text-gray-400 mt-1 max-w-[160px] ml-auto truncate" title="${escapeHtml(log.notes)}">${escapeHtml(log.notes)}</div>` : ''}
+                    </td>
+                    <td class="py-3.5 px-5 text-center">
+                        <button type="button" onclick="printClosingReport('${escapeHtml(log.id)}')" class="px-2.5 h-8 rounded-lg bg-teal-50 text-sidebar hover:bg-sidebar hover:text-white transition text-xs font-bold inline-flex items-center gap-1" title="Cetak Rekap Tutup Buku">
+                            <i class="fas fa-print text-[11px]"></i> Rekap
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function printClosingReport(closingId) {
+            const log = (state.closingLogs || []).find(l => l.id === closingId);
+            if (!log) return;
+
+            const size = state.receiptPaperSize === '80mm' ? '80mm' : '58mm';
+            const pageWidthMm = size === '80mm' ? 80 : 58;
+            const paperMaxWidth = size === '80mm' ? '74mm' : '54mm';
+
+            const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Rekap Tutup Buku - ${escapeHtml(log.businessDate)}</title>
+    <style>
+        @page { size: ${pageWidthMm}mm auto; margin: 0mm !important; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; background: #f1f5f9; color: #000; font-family: "Courier New", Courier, monospace; font-size: 11px; line-height: 1.4; }
+        .toolbar { background: #0a5c5b; padding: 10px; text-align: center; font-family: system-ui, sans-serif; }
+        .toolbar button { border: none; border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; margin: 0 4px; }
+        .btn-p { background: #facc15; color: #074746; }
+        .btn-c { background: rgba(255,255,255,0.2); color: #fff; }
+        .sheet { width: 100%; max-width: ${paperMaxWidth}; margin: 12px auto; padding: 3mm; background: #fff; }
+        .center { text-align: center; }
+        .bold { font-weight: 700; }
+        .div { border-top: 1px dashed #000; margin: 7px 0; }
+        .row { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+        @media print {
+            body { background: #fff !important; width: ${pageWidthMm}mm !important; }
+            .toolbar { display: none !important; }
+            .sheet { margin: 0 auto !important; padding: 2mm !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button class="btn-p" onclick="window.print()">Cetak Rekap</button>
+        <button class="btn-c" onclick="window.close()">Tutup</button>
+    </div>
+    <div class="sheet">
+        <div class="center">
+            <div class="bold" style="font-size:14px;">${escapeHtml(state.shopName.toUpperCase())}</div>
+            <div class="bold" style="margin-top:2px;">REKAP TUTUP TRANSAKSI</div>
+        </div>
+        <div class="div"></div>
+        <div class="row"><span>Buku Hari</span><span class="bold">${escapeHtml(log.businessDate)}</span></div>
+        <div class="row"><span>Tutup Jam</span><span>${formatDate(log.closedAt)}</span></div>
+        <div class="row"><span>Penutup</span><span>${escapeHtml(log.closedBy || 'Kasir')}</span></div>
+        <div class="div"></div>
+        <div class="row"><span>Trx Berhasil</span><span class="bold">${log.trxCount || 0} (${log.totalItems || 0} item)</span></div>
+        <div class="row bold" style="font-size:12px;"><span>TOTAL OMZET</span><span>${formatCurrency(log.totalOmzet)}</span></div>
+        <div class="div"></div>
+        <div class="row"><span>Cash</span><span>${formatCurrency(log.cashTotal)}</span></div>
+        <div class="row"><span>QRIS</span><span>${formatCurrency(log.qrisTotal)}</span></div>
+        <div class="row"><span>Debit</span><span>${formatCurrency(log.debitTotal)}</span></div>
+        <div class="div"></div>
+        <div class="row"><span>Modal Cash</span><span>${formatCurrency(log.modalCash)}</span></div>
+        <div class="row"><span>Pengeluaran</span><span>${formatCurrency(log.expenses)}</span></div>
+        <div class="row"><span>Est. Laci</span><span>${formatCurrency(log.expectedCash)}</span></div>
+        <div class="row"><span>Fisik Laci</span><span>${formatCurrency(log.actualCash)}</span></div>
+        <div class="row bold"><span>Selisih</span><span>${formatCurrency(log.variance)}</span></div>
+        ${log.notes ? `<div class="div"></div><div>Catatan: ${escapeHtml(log.notes)}</div>` : ''}
+        <div class="div"></div>
+        <div class="center" style="font-size:10px;">Dicetak oleh ${escapeHtml(state.shopName)} POS</div>
+    </div>
+</body>
+</html>`;
+
+            const win = window.open('', 'KopiKitaClosingPrint', 'width=420,height=640,scrollbars=yes');
+            if (!win) {
+                showToast('Popup diblokir browser. Izinkan popup untuk mencetak rekap.', 'error');
+                return;
+            }
+            win.document.open();
+            win.document.write(html);
+            win.document.close();
         }
 
         function closeCancelTrxModal() {
@@ -6833,7 +7521,7 @@
         function renderExpenses() {
             const tbody = document.getElementById('expense-table-body');
             if (!document.getElementById('exp-date').value) {
-                document.getElementById('exp-date').value = toLocalDateStr(new Date());
+                document.getElementById('exp-date').value = getActiveBusinessDate();
             }
 
             if (state.expenses.length === 0) {
@@ -6899,17 +7587,17 @@
         function renderModalCash() {
             const tbody = document.getElementById('modalcash-table-body');
             const dateInput = document.getElementById('mc-date');
-            const todayStr = toLocalDateStr(new Date());
+            const todayStr = getActiveBusinessDate();
             if (dateInput && !dateInput.value) {
                 dateInput.value = todayStr;
             }
 
             const todayModalTotal = state.cashModals
-                .filter(mc => mc.date === todayStr)
+                .filter(mc => normalizeDateOnlyStr(mc.date) === todayStr)
                 .reduce((sum, mc) => sum + (Number(mc.amount) || 0), 0);
 
             const todayCashSales = state.transactions
-                .filter(t => isCompletedTrx(t) && t.method === 'Cash' && toLocalDateStr(t.date) === todayStr)
+                .filter(t => isCompletedTrx(t) && t.method === 'Cash' && getTrxBusinessDate(t) === todayStr)
                 .reduce((sum, t) => sum + (Number(t.total) || 0), 0);
 
             const todayDrawerEstimate = todayModalTotal + todayCashSales;
@@ -7002,27 +7690,24 @@
 
         function isDateInRange(dateStrOrObj, type) {
             if (type === 'all') return true;
-            const d = new Date(dateStrOrObj);
-            const now = new Date();
+            const targetStr = normalizeDateOnlyStr(dateStrOrObj);
+            if (!targetStr) return false;
+            const activeStr = getActiveBusinessDate();
 
-            if (type === 'today') return d.toDateString() === now.toDateString();
+            if (type === 'today') return targetStr === activeStr;
             if (type === 'week') {
-                const startOfWeek = new Date(now);
-                startOfWeek.setDate(now.getDate() - 6);
-                startOfWeek.setHours(0, 0, 0, 0);
-                return d >= startOfWeek;
+                const startStr = shiftDateStr(activeStr, -6);
+                return targetStr >= startStr && targetStr <= activeStr;
             }
-            if (type === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-            if (type === 'year') return d.getFullYear() === now.getFullYear();
+            if (type === 'month') return targetStr.slice(0, 7) === activeStr.slice(0, 7);
+            if (type === 'year') return targetStr.slice(0, 4) === activeStr.slice(0, 4);
             if (type === 'custom') {
                 const startStr = document.getElementById('ana-start-date').value;
                 const endStr = document.getElementById('ana-end-date').value;
                 if (!startStr && !endStr) return true;
-                const s = startStr ? new Date(startStr) : new Date(0);
-                s.setHours(0, 0, 0, 0);
-                const e = endStr ? new Date(endStr) : new Date('2099-12-31');
-                e.setHours(23, 59, 59, 999);
-                return d >= s && d <= e;
+                if (startStr && targetStr < startStr) return false;
+                if (endStr && targetStr > endStr) return false;
+                return true;
             }
             return true;
         }
@@ -7033,7 +7718,7 @@
             const productStats = {};
             const filterType = state.analysisFilterType;
 
-            const filteredTransactions = state.transactions.filter(trx => isCompletedTrx(trx) && isDateInRange(trx.date, filterType));
+            const filteredTransactions = state.transactions.filter(trx => isCompletedTrx(trx) && isDateInRange(getTrxBusinessDate(trx), filterType));
             filteredTransactions.forEach(trx => {
                 totalOmzet += trx.total;
                 trx.items.forEach(item => {
@@ -7086,13 +7771,15 @@
 
         function getAnalysisPeriodLabel() {
             const type = state.analysisFilterType;
-            const now = new Date();
+            const activeStr = getActiveBusinessDate();
+            const parts = activeStr.split('-').map(Number);
+            const activeDateObj = new Date(parts[0], parts[1] - 1, parts[2]);
             const fmtLong = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
-            if (type === 'today') return `Hari Ini (${fmtLong(now)})`;
-            if (type === 'week') return '7 Hari Terakhir (Minggu Ini)';
-            if (type === 'month') return `Bulan Ini (${now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })})`;
-            if (type === 'year') return `Tahun Ini (${now.getFullYear()})`;
+            if (type === 'today') return `Hari Operasional (${fmtLong(activeDateObj)})`;
+            if (type === 'week') return '7 Hari Operasional Terakhir (Minggu Ini)';
+            if (type === 'month') return `Bulan Ini (${activeDateObj.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })})`;
+            if (type === 'year') return `Tahun Ini (${activeDateObj.getFullYear()})`;
             if (type === 'custom') {
                 const startStr = document.getElementById('ana-start-date')?.value;
                 const endStr = document.getElementById('ana-end-date')?.value;
@@ -7106,7 +7793,7 @@
 
         function openAnalysisReportModal() {
             const filterType = state.analysisFilterType;
-            const filteredTransactions = state.transactions.filter(trx => isCompletedTrx(trx) && isDateInRange(trx.date, filterType));
+            const filteredTransactions = state.transactions.filter(trx => isCompletedTrx(trx) && isDateInRange(getTrxBusinessDate(trx), filterType));
             const filteredExpenses = state.expenses.filter(exp => isDateInRange(exp.date, filterType));
 
             let totalOmzet = 0;
@@ -7373,6 +8060,7 @@
         function initApp() {
             loadLocalPortalAuth();
             loadLocalCategories();
+            loadLocalBusinessDayState();
             initReceiptPaperSize();
             updateBrandingUI();
             updateApiConfigUI();
