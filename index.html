@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id">a
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -546,6 +546,9 @@
                                 <div class="flex gap-2 w-full sm:w-auto overflow-x-auto hide-scroll pb-0.5 sm:pb-0" id="pos-categories"></div>
                             </div>
 
+                            <!-- Banner Notifikasi Stok Minimum Otomatis (Stok 0 - 10) -->
+                            <div id="pos-low-stock-alert" class="hidden border-b px-3 sm:px-4 py-2.5 shrink-0 transition-all"></div>
+
                             <div class="flex-1 p-3 sm:p-4 lg:overflow-y-auto bg-[#f9fbfb] rounded-b-2xl">
                                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5" id="pos-product-grid"></div>
                             </div>
@@ -663,7 +666,10 @@
                         <div>
                             <p class="text-sm text-gray-500">Kelola daftar menu, stok, master kategori, serta HPP &amp; harga jual (varian <b>Hot</b> &amp; <b>Ice</b> diambil dari Kalkulator HPP).</p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-bulk-delete-products" onclick="openDeleteProductModal(state.selectedProductIds)" class="hidden bg-red-50 text-red-600 border border-red-200 px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-red-600 hover:text-white transition flex items-center gap-2 shadow-2xs">
+                                <i class="fas fa-trash-alt"></i> <span>Hapus Terpilih (<span id="bulk-delete-count">0</span>)</span>
+                            </button>
                             <button onclick="navigate('hpp')" class="admin-only bg-teal-50 text-sidebar border border-teal-200 px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-teal-100 transition flex items-center gap-2">
                                 <i class="fas fa-calculator"></i> Atur Harga via HPP
                             </button>
@@ -712,9 +718,12 @@
                             <!-- Tabel Daftar Produk -->
                             <div class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 overflow-hidden">
                                 <div class="overflow-x-auto">
-                                    <table class="w-full text-left min-w-[780px]">
+                                    <table class="w-full text-left min-w-[880px]">
                                         <thead class="bg-gray-50 border-b border-gray-100 text-gray-500 text-xs uppercase tracking-wider">
                                             <tr>
+                                                <th class="py-3.5 px-3 font-semibold w-10 text-center">
+                                                    <input type="checkbox" id="select-all-products-cb" onchange="toggleSelectAllProducts(this.checked)" class="w-4 h-4 accent-red-500 rounded cursor-pointer" title="Pilih semua produk tampil">
+                                                </th>
                                                 <th class="py-3.5 px-4 font-semibold w-16 text-center">Foto</th>
                                                 <th class="py-3.5 px-4 font-semibold">ID</th>
                                                 <th class="py-3.5 px-4 font-semibold">Nama Produk</th>
@@ -1925,9 +1934,36 @@
                     <label class="block text-xs font-bold text-gray-600 mb-1">Stok</label>
                     <input type="number" id="new-prod-stock" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-accent-teal outline-none transition" placeholder="Jumlah stok">
                 </div>
-                <button onclick="saveProduct()" id="btn-save-product" class="w-full py-3.5 bg-sidebar hover:bg-sidebar-dark text-white rounded-xl font-bold transition shadow-sm mt-2 flex items-center justify-center gap-2 text-sm">
-                    <i class="fas fa-check"></i> Simpan Produk
-                </button>
+                <div class="flex items-center gap-2.5 pt-2">
+                    <button type="button" onclick="deleteProductFromModal()" id="btn-modal-delete-product" class="hidden px-4 py-3.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 rounded-xl font-bold transition flex items-center justify-center gap-1.5 text-sm shrink-0">
+                        <i class="fas fa-trash-alt"></i> Hapus
+                    </button>
+                    <button onclick="saveProduct()" id="btn-save-product" class="flex-1 py-3.5 bg-sidebar hover:bg-sidebar-dark text-white rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-2 text-sm">
+                        <i class="fas fa-check"></i> Simpan Produk
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE PRODUCT CONFIRMATION MODAL -->
+    <div id="delete-product-modal" class="fixed inset-0 bg-gray-900/50 z-[55] hidden flex items-center justify-center backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all scale-95 opacity-0 border border-gray-100" id="delete-product-modal-content">
+            <div class="p-5 flex justify-between items-center border-b border-gray-100 bg-red-600 text-white">
+                <h3 class="font-bold text-lg flex items-center gap-2"><i class="fas fa-trash-alt"></i> Konfirmasi Hapus Produk</h3>
+                <button type="button" onclick="closeDeleteProductModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="bg-red-50 border border-red-100 rounded-2xl p-4 text-xs text-red-800 space-y-1.5">
+                    <div id="delete-product-title" class="font-extrabold text-sm text-red-700">Hapus produk ini?</div>
+                    <p id="delete-product-desc" class="text-[11px] text-red-600 leading-relaxed">Produk yang dihapus akan hilang dari Daftar Produk, Kasir (POS), dan Google Sheets.</p>
+                </div>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="closeDeleteProductModal()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-bold text-sm transition">Batal</button>
+                    <button type="button" onclick="confirmDeleteProducts()" class="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm transition shadow-sm flex items-center justify-center gap-1.5">
+                        <i class="fas fa-trash-alt"></i> Ya, Hapus
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -2143,6 +2179,10 @@
             editingCategoryIndex: null,
             editingCategoryContext: null,
             confirmDeleteCategoryIndex: null,
+            selectedProductIds: [],
+            pendingDeleteProductIds: [],
+            posLowStockCollapsed: false,
+            posFilterLowStockOnly: false,
             charts: {}
         };
 
@@ -2174,7 +2214,7 @@
         };
 
         // --- TOAST & SYNC UTILITIES ---
-        function showToast(message, type = 'info') {
+        function showToast(message, type = 'info', duration = 3000) {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
@@ -2183,6 +2223,7 @@
             let icon = 'fa-info-circle';
             if (type === 'success') { bgClass = 'bg-sidebar'; icon = 'fa-check-circle'; }
             if (type === 'error') { bgClass = 'bg-red-600'; icon = 'fa-exclamation-circle'; }
+            if (type === 'warning') { bgClass = 'bg-amber-500'; icon = 'fa-exclamation-triangle'; }
 
             toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 transform transition-all duration-300 translate-y-4 opacity-0 text-xs sm:text-sm font-semibold z-50`;
             toast.innerHTML = `<i class="fas ${icon} text-base"></i> <span>${escapeHtml(message)}</span>`;
@@ -2192,7 +2233,7 @@
             setTimeout(() => {
                 toast.classList.add('translate-y-4', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, duration);
         }
 
         function isGAS() {
@@ -3106,8 +3147,146 @@
                     </button>
                 `).join('');
             }
+            renderPosLowStockAlert();
             filterPOSProducts();
             updateCartUI();
+        }
+
+        function renderPosLowStockAlert() {
+            const alertEl = document.getElementById('pos-low-stock-alert');
+            if (!alertEl) return;
+
+            const lowStockProducts = state.products
+                .filter(p => (Number(p.stock) || 0) <= 10)
+                .sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
+
+            if (lowStockProducts.length === 0) {
+                alertEl.classList.add('hidden');
+                alertEl.innerHTML = '';
+                state.posFilterLowStockOnly = false;
+                return;
+            }
+
+            const outOfStock = lowStockProducts.filter(p => (Number(p.stock) || 0) <= 0);
+            const almostOut = lowStockProducts.filter(p => (Number(p.stock) || 0) > 0 && (Number(p.stock) || 0) <= 10);
+            const hasOutOfStock = outOfStock.length > 0;
+
+            alertEl.classList.remove('hidden');
+            alertEl.className = `border-b px-3 sm:px-4 py-2.5 shrink-0 transition-all ${
+                hasOutOfStock
+                    ? 'bg-red-50/90 border-red-200/80'
+                    : 'bg-amber-50/90 border-amber-200/80'
+            }`;
+
+            const statusBadges = [];
+            if (outOfStock.length > 0) {
+                statusBadges.push(`<span class="px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-extrabold">${outOfStock.length} Habis</span>`);
+            }
+            if (almostOut.length > 0) {
+                statusBadges.push(`<span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-extrabold">${almostOut.length} Hampir Habis (1–10)</span>`);
+            }
+
+            const chipsHtml = lowStockProducts.map(p => {
+                const stk = Number(p.stock) || 0;
+                const isEmpty = stk <= 0;
+                const isCritical = stk > 0 && stk <= 3;
+                const chipStyle = isEmpty
+                    ? 'bg-red-600 text-white border-red-700 hover:bg-red-700'
+                    : (isCritical
+                        ? 'bg-red-100 text-red-700 border-red-200 hover:bg-red-200'
+                        : 'bg-white text-amber-800 border-amber-200 hover:bg-amber-100');
+                const stockLabel = isEmpty ? 'HABIS (0)' : `Sisa ${stk}`;
+
+                return `
+                    <button type="button" onclick="focusPosProductById('${escapeHtml(p.id)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition shadow-2xs shrink-0 ${chipStyle}" title="Klik untuk cari ${escapeHtml(p.name)} di kasir">
+                        <span class="truncate max-w-[130px]">${escapeHtml(p.name)}</span>
+                        <span class="opacity-60">&bull;</span>
+                        <span class="font-extrabold">${stockLabel}</span>
+                    </button>`;
+            }).join('');
+
+            alertEl.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0 ${hasOutOfStock ? 'bg-red-600 text-white animate-pulse' : 'bg-amber-500 text-white'}">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs font-extrabold ${hasOutOfStock ? 'text-red-800' : 'text-amber-900'}">Notifikasi Stok Minimum</span>
+                            ${statusBadges.join('')}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="togglePosLowStockFilter()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition flex items-center gap-1 ${state.posFilterLowStockOnly ? 'bg-sidebar text-white border-sidebar shadow-xs' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'}">
+                            <i class="fas fa-filter text-[10px]"></i>
+                            <span>${state.posFilterLowStockOnly ? 'Semua Menu' : 'Filter Menipis'}</span>
+                        </button>
+                        <button type="button" onclick="navigate('products')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-sidebar border border-teal-200 hover:bg-teal-50 transition hidden sm:inline-flex items-center gap-1">
+                            <i class="fas fa-boxes text-[10px]"></i> Kelola Stok
+                        </button>
+                        <button type="button" onclick="togglePosLowStockCollapse()" class="w-7 h-7 rounded-lg bg-white/80 hover:bg-white border border-gray-200 text-gray-600 flex items-center justify-center transition" title="${state.posLowStockCollapsed ? 'Tampilkan Daftar Produk' : 'Sembunyikan Daftar Produk'}">
+                            <i class="fas ${state.posLowStockCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'} text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+                ${state.posLowStockCollapsed ? '' : `
+                    <div class="mt-2 flex items-center gap-1.5 overflow-x-auto hide-scroll pb-0.5">
+                        ${chipsHtml}
+                    </div>
+                `}
+            `;
+        }
+
+        function togglePosLowStockCollapse() {
+            state.posLowStockCollapsed = !state.posLowStockCollapsed;
+            renderPosLowStockAlert();
+        }
+
+        function togglePosLowStockFilter() {
+            state.posFilterLowStockOnly = !state.posFilterLowStockOnly;
+            renderPosLowStockAlert();
+            filterPOSProducts();
+        }
+
+        function focusPosProductById(productId) {
+            const prod = state.products.find(p => p.id === productId);
+            if (!prod) return;
+            const searchInput = document.getElementById('pos-search');
+            state.activeCategory = 'Semua';
+            if (searchInput) {
+                searchInput.value = searchInput.value.trim().toLowerCase() === prod.name.toLowerCase() ? '' : prod.name;
+            }
+            renderPOS();
+        }
+
+        function notifyLowStockAfterTransaction(trxItems) {
+            if (!Array.isArray(trxItems) || trxItems.length === 0) return;
+
+            const checkedIds = new Set();
+            const newlyEmpty = [];
+            const newlyLow = [];
+
+            trxItems.forEach(item => {
+                const pid = item?.product?.id;
+                if (!pid || checkedIds.has(pid)) return;
+                checkedIds.add(pid);
+
+                const liveProd = state.products.find(p => p.id === pid);
+                if (!liveProd) return;
+                const stk = Number(liveProd.stock) || 0;
+                if (stk <= 0) {
+                    newlyEmpty.push(liveProd.name);
+                } else if (stk <= 10) {
+                    newlyLow.push(`${liveProd.name} (sisa ${stk})`);
+                }
+            });
+
+            if (newlyEmpty.length > 0) {
+                showToast(`Stok HABIS: ${newlyEmpty.join(', ')}! Segera lakukan restok.`, 'error', 5000);
+            }
+            if (newlyLow.length > 0) {
+                showToast(`Stok hampir habis: ${newlyLow.join(', ')}.`, 'warning', 4500);
+            }
         }
 
         function setPOSCategory(category) {
@@ -3123,38 +3302,56 @@
             const filtered = state.products.filter(p => {
                 const matchCat = state.activeCategory === 'Semua' || p.category === state.activeCategory;
                 const matchSearch = !search || p.name.toLowerCase().includes(search) || (p.category || '').toLowerCase().includes(search);
-                return matchCat && matchSearch;
+                const matchLowStock = !state.posFilterLowStockOnly || (Number(p.stock) || 0) <= 10;
+                return matchCat && matchSearch && matchLowStock;
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full py-12 text-center text-gray-400 text-sm font-medium">Produk tidak ditemukan.</div>`;
+                const emptyLabel = state.posFilterLowStockOnly
+                    ? 'Tidak ada produk dengan stok menipis pada kategori/pencarian ini.'
+                    : 'Produk tidak ditemukan.';
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-gray-400 text-sm font-medium">${emptyLabel}</div>`;
                 return;
             }
 
             grid.innerHTML = filtered.map(rawP => {
                 const p = normalizeProduct(rawP);
-                const stockBadge = p.stock <= 5
-                    ? `<div class="absolute top-2.5 right-2.5 ${p.stock <= 0 ? 'bg-gray-700' : 'bg-accent-red'} text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10 shadow-xs">${p.stock <= 0 ? 'Habis' : 'Sisa ' + p.stock}</div>`
-                    : '';
+                const stk = Number(p.stock) || 0;
+                const isOutOfStock = stk <= 0;
+                const isLowStock = stk > 0 && stk <= 10;
+                const isCriticalStock = stk > 0 && stk <= 3;
+
+                let stockBadge = `<div class="absolute top-2.5 right-2.5 bg-black/45 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-full z-10">Stok ${stk}</div>`;
+                let cardBorderClass = 'border-gray-100';
+
+                if (isOutOfStock) {
+                    stockBadge = `<div class="absolute top-2.5 right-2.5 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full z-10 shadow-xs flex items-center gap-1"><i class="fas fa-ban text-[9px]"></i> HABIS</div>`;
+                    cardBorderClass = 'border-red-300 bg-red-50/30';
+                } else if (isLowStock) {
+                    stockBadge = `<div class="absolute top-2.5 right-2.5 ${isCriticalStock ? 'bg-accent-red' : 'bg-amber-500'} text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full z-10 shadow-xs flex items-center gap-1"><i class="fas fa-exclamation-triangle text-[9px]"></i> Sisa ${stk}</div>`;
+                    cardBorderClass = isCriticalStock ? 'border-red-300 ring-1 ring-red-100' : 'border-amber-300 ring-1 ring-amber-100';
+                }
+
                 const imgBlock = `
-                    <div class="h-24 rounded-xl mb-2.5 flex items-center justify-center text-white text-3xl font-extrabold shadow-inner ${p.image ? 'bg-cover bg-center' : (p.color || 'bg-sidebar')}" style="${p.image ? `background-image: url('${p.image}')` : ''}">
+                    <div class="relative h-24 rounded-xl mb-2.5 flex items-center justify-center text-white text-3xl font-extrabold shadow-inner overflow-hidden ${p.image ? 'bg-cover bg-center' : (p.color || 'bg-sidebar')}" style="${p.image ? `background-image: url('${p.image}')` : ''}">
                         ${p.image ? '' : escapeHtml(p.name.charAt(0))}
+                        ${isOutOfStock ? '<div class="absolute inset-0 bg-gray-900/55 flex items-center justify-center"><span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[10px] font-extrabold tracking-wider shadow">STOK HABIS</span></div>' : ''}
                     </div>`;
 
                 if (p.hasVariants) {
                     return `
-                    <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-3 hover:shadow-md hover:border-accent-teal/50 transition-all relative flex flex-col justify-between ${p.stock <= 0 ? 'opacity-60' : ''}">
+                    <div class="bg-white rounded-2xl shadow-xs border ${cardBorderClass} p-3 hover:shadow-md hover:border-accent-teal/50 transition-all relative flex flex-col justify-between ${isOutOfStock ? 'opacity-75' : ''}">
                         ${stockBadge}
                         <div onclick="addToCart('${escapeHtml(p.id)}', 'Ice')" class="cursor-pointer">
                             ${imgBlock}
                             <div class="font-bold text-gray-800 text-xs sm:text-sm leading-tight mb-2 truncate">${escapeHtml(p.name)}</div>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5 mt-auto">
-                            <button type="button" onclick="addToCart('${escapeHtml(p.id)}', 'Hot')" class="py-1.5 px-1.5 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-700 hover:text-white border border-orange-200 transition text-left">
+                            <button type="button" onclick="addToCart('${escapeHtml(p.id)}', 'Hot')" class="py-1.5 px-1.5 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-700 hover:text-white border border-orange-200 transition text-left ${isOutOfStock ? 'opacity-50 cursor-not-allowed' : ''}">
                                 <div class="text-[9px] font-extrabold flex items-center gap-1"><i class="fas fa-fire"></i> HOT</div>
                                 <div class="text-[11px] font-extrabold truncate">${formatCurrency(p.priceHot)}</div>
                             </button>
-                            <button type="button" onclick="addToCart('${escapeHtml(p.id)}', 'Ice')" class="py-1.5 px-1.5 rounded-xl bg-sky-50 hover:bg-sky-500 text-sky-700 hover:text-white border border-sky-200 transition text-left">
+                            <button type="button" onclick="addToCart('${escapeHtml(p.id)}', 'Ice')" class="py-1.5 px-1.5 rounded-xl bg-sky-50 hover:bg-sky-500 text-sky-700 hover:text-white border border-sky-200 transition text-left ${isOutOfStock ? 'opacity-50 cursor-not-allowed' : ''}">
                                 <div class="text-[9px] font-extrabold flex items-center gap-1"><i class="fas fa-snowflake"></i> ICE</div>
                                 <div class="text-[11px] font-extrabold truncate">${formatCurrency(p.priceIce)}</div>
                             </button>
@@ -3163,7 +3360,7 @@
                 }
 
                 return `
-                <div onclick="addToCart('${escapeHtml(p.id)}')" class="bg-white rounded-2xl shadow-xs border border-gray-100 p-3.5 cursor-pointer hover:shadow-md hover:border-accent-teal/50 transition-all transform hover:-translate-y-0.5 relative group overflow-hidden ${p.stock <= 0 ? 'opacity-60' : ''}">
+                <div onclick="addToCart('${escapeHtml(p.id)}')" class="bg-white rounded-2xl shadow-xs border ${cardBorderClass} p-3.5 cursor-pointer hover:shadow-md hover:border-accent-teal/50 transition-all transform hover:-translate-y-0.5 relative group overflow-hidden ${isOutOfStock ? 'opacity-75' : ''}">
                     ${stockBadge}
                     ${imgBlock}
                     <div class="font-bold text-gray-800 text-xs sm:text-sm leading-tight mb-1 truncate">${escapeHtml(p.name)}</div>
@@ -3183,9 +3380,14 @@
             if (!rawProduct) return;
             const product = normalizeProduct(rawProduct);
 
+            if ((Number(product.stock) || 0) <= 0) {
+                showToast(`Stok ${product.name} sudah HABIS (0)!`, 'error', 3500);
+                return;
+            }
+
             const currentCartQty = getCartProductTotalQty(productId);
             if (currentCartQty + 1 > product.stock) {
-                showToast(`Stok ${product.name} tidak mencukupi!`, 'error');
+                showToast(`Stok ${product.name} tidak mencukupi (tersisa ${product.stock})!`, 'error', 3500);
                 return;
             }
 
@@ -3522,6 +3724,7 @@
             closePayLaterModal();
             togglePosCartDrawer(false);
             showToast(`Pesanan "${customerName}" disimpan ke Pesanan Belum Bayar!`, 'success');
+            notifyLowStockAfterTransaction(transaction.items);
 
             clearCart();
             renderPOS();
@@ -3730,6 +3933,7 @@
             closeCheckoutModal();
             togglePosCartDrawer(false);
             showToast('Transaksi berhasil diproses!', 'success');
+            notifyLowStockAfterTransaction(transaction.items);
 
             generateReceipt(transaction);
             clearCart();
@@ -4686,6 +4890,7 @@
 
         function openProductModal(productId = null) {
             const hppShortcutBtn = document.getElementById('btn-modal-open-hpp');
+            const deleteModalBtn = document.getElementById('btn-modal-delete-product');
             if (productId) {
                 const rawProduct = state.products.find(p => p.id === productId);
                 if (rawProduct) {
@@ -4705,6 +4910,8 @@
                     document.getElementById('new-prod-stock').value = product.stock;
                     document.getElementById('new-prod-image').value = '';
                     toggleProductVariantFields();
+
+                    if (deleteModalBtn) deleteModalBtn.classList.remove('hidden');
 
                     if (hppShortcutBtn) {
                         if (state.currentUser && state.currentUser.role === 'admin') {
@@ -4740,6 +4947,7 @@
                 document.getElementById('new-prod-price-ice').value = '';
                 document.getElementById('new-prod-stock').value = '';
                 if (hppShortcutBtn) hppShortcutBtn.classList.add('hidden');
+                if (deleteModalBtn) deleteModalBtn.classList.add('hidden');
                 toggleProductVariantFields();
                 removeProductImage();
             }
@@ -5330,15 +5538,148 @@
         });
 
         function deleteProductItem(productId) {
-            const idx = state.products.findIndex(p => p.id === productId);
-            if (idx === -1) return;
+            openDeleteProductModal([productId]);
+        }
 
-            const removed = state.products.splice(idx, 1)[0];
-            gasCall('deleteProduct', productId);
-            showToast(`Produk "${removed.name}" berhasil dihapus.`, 'info');
+        function deleteProductFromModal() {
+            const editId = document.getElementById('edit-prod-id')?.value;
+            if (!editId) return;
+            closeProductModal();
+            setTimeout(() => openDeleteProductModal([editId]), 260);
+        }
+
+        function toggleSelectProduct(productId, isChecked) {
+            if (isChecked) {
+                if (!state.selectedProductIds.includes(productId)) {
+                    state.selectedProductIds.push(productId);
+                }
+            } else {
+                state.selectedProductIds = state.selectedProductIds.filter(id => id !== productId);
+            }
+            updateBulkDeleteProductsUI();
+        }
+
+        function toggleSelectAllProducts(isChecked) {
+            const checkboxes = document.querySelectorAll('.prod-select-cb');
+            const visibleIds = Array.from(checkboxes).map(cb => cb.dataset.prodId).filter(Boolean);
+
+            if (isChecked) {
+                visibleIds.forEach(id => {
+                    if (!state.selectedProductIds.includes(id)) {
+                        state.selectedProductIds.push(id);
+                    }
+                });
+            } else {
+                state.selectedProductIds = state.selectedProductIds.filter(id => !visibleIds.includes(id));
+            }
+            checkboxes.forEach(cb => { cb.checked = isChecked; });
+            updateBulkDeleteProductsUI();
+        }
+
+        function updateBulkDeleteProductsUI() {
+            const existingIds = new Set(state.products.map(p => p.id));
+            state.selectedProductIds = state.selectedProductIds.filter(id => existingIds.has(id));
+
+            const bulkBtn = document.getElementById('btn-bulk-delete-products');
+            const bulkCount = document.getElementById('bulk-delete-count');
+            const selectAllCb = document.getElementById('select-all-products-cb');
+            const visibleCheckboxes = Array.from(document.querySelectorAll('.prod-select-cb'));
+
+            if (bulkBtn && bulkCount) {
+                if (state.selectedProductIds.length > 0) {
+                    bulkCount.textContent = state.selectedProductIds.length;
+                    bulkBtn.classList.remove('hidden');
+                } else {
+                    bulkBtn.classList.add('hidden');
+                }
+            }
+
+            if (selectAllCb) {
+                if (visibleCheckboxes.length === 0) {
+                    selectAllCb.checked = false;
+                    selectAllCb.indeterminate = false;
+                } else {
+                    const checkedCount = visibleCheckboxes.filter(cb => cb.checked).length;
+                    selectAllCb.checked = checkedCount === visibleCheckboxes.length;
+                    selectAllCb.indeterminate = checkedCount > 0 && checkedCount < visibleCheckboxes.length;
+                }
+            }
+        }
+
+        function openDeleteProductModal(productIds) {
+            const ids = [...new Set((productIds || []).filter(Boolean))];
+            const targets = ids
+                .map(id => state.products.find(p => p.id === id))
+                .filter(Boolean);
+
+            if (targets.length === 0) {
+                showToast('Pilih minimal 1 produk untuk dihapus.', 'info');
+                return;
+            }
+
+            state.pendingDeleteProductIds = targets.map(p => p.id);
+
+            const titleEl = document.getElementById('delete-product-title');
+            const descEl = document.getElementById('delete-product-desc');
+            if (targets.length === 1) {
+                if (titleEl) titleEl.textContent = `Hapus produk "${targets[0].name}" (${targets[0].id})?`;
+                if (descEl) descEl.textContent = 'Produk ini akan dihapus permanen dari Daftar Produk, Kasir (POS), dan Google Sheets.';
+            } else {
+                const previewNames = targets.slice(0, 3).map(p => p.name).join(', ');
+                const extra = targets.length > 3 ? `, dan ${targets.length - 3} lainnya` : '';
+                if (titleEl) titleEl.textContent = `Hapus ${targets.length} produk terpilih?`;
+                if (descEl) descEl.textContent = `Produk yang akan dihapus: ${previewNames}${extra}. Data akan dihapus permanen dari Daftar Produk, Kasir (POS), dan Google Sheets.`;
+            }
+
+            const modal = document.getElementById('delete-product-modal');
+            const content = document.getElementById('delete-product-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+        }
+
+        function closeDeleteProductModal() {
+            const modal = document.getElementById('delete-product-modal');
+            const content = document.getElementById('delete-product-modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 250);
+            state.pendingDeleteProductIds = [];
+        }
+
+        function confirmDeleteProducts() {
+            const idsToDelete = [...(state.pendingDeleteProductIds || [])];
+            if (idsToDelete.length === 0) {
+                closeDeleteProductModal();
+                return;
+            }
+
+            const deleteSet = new Set(idsToDelete);
+            const removedProducts = state.products.filter(p => deleteSet.has(p.id));
+            state.products = state.products.filter(p => !deleteSet.has(p.id));
+
+            // Bersihkan produk terhapus dari keranjang kasir, seleksi massal, dan kalkulator HPP
+            state.cart = state.cart.filter(item => !deleteSet.has(item.product.id));
+            state.selectedProductIds = state.selectedProductIds.filter(id => !deleteSet.has(id));
+            if (deleteSet.has(state.hppCurrentProductId)) {
+                state.hppCurrentProductId = state.products.length > 0 ? state.products[0].id : null;
+            }
+
+            idsToDelete.forEach(id => gasCall('deleteProduct', id));
+
+            closeDeleteProductModal();
+
+            if (removedProducts.length === 1) {
+                showToast(`Produk "${removedProducts[0].name}" berhasil dihapus.`, 'success');
+            } else if (removedProducts.length > 1) {
+                showToast(`${removedProducts.length} produk berhasil dihapus.`, 'success');
+            }
+
             renderProducts();
             renderPOS();
             updateGlobalBadges();
+            if (state.activeView === 'hpp') initHppView();
+            if (state.currentUser && state.currentUser.role === 'admin' && state.activeView === 'dashboard') {
+                renderDashboard();
+            }
         }
 
         function renderProducts() {
@@ -5387,7 +5728,8 @@
                 const emptyMsg = searchQuery
                     ? `Produk "${escapeHtml(searchQuery)}" tidak ditemukan pada kategori ${escapeHtml(state.productCategoryFilter)}.`
                     : `Belum ada produk pada kategori ${escapeHtml(state.productCategoryFilter)}.`;
-                tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-gray-400 font-medium">${emptyMsg}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-gray-400 font-medium">${emptyMsg}</td></tr>`;
+                updateBulkDeleteProductsUI();
                 return;
             }
 
@@ -5395,6 +5737,7 @@
 
             tbody.innerHTML = filteredProducts.map(rawP => {
                 const p = normalizeProduct(rawP);
+                const isSelected = state.selectedProductIds.includes(p.id);
                 const imageHtml = p.image
                     ? `<img src="${p.image}" class="w-10 h-10 rounded-xl object-cover shadow-xs mx-auto" alt="${escapeHtml(p.name)}">`
                     : `<div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-xs mx-auto ${p.color || 'bg-sidebar'}">${escapeHtml(p.name.charAt(0))}</div>`;
@@ -5437,7 +5780,10 @@
                 }
 
                 return `
-                <tr class="hover:bg-teal-50/40 transition">
+                <tr class="hover:bg-teal-50/40 transition ${isSelected ? 'bg-red-50/40' : ''}">
+                    <td class="py-3 px-3 text-center">
+                        <input type="checkbox" class="prod-select-cb w-4 h-4 accent-red-500 rounded cursor-pointer" data-prod-id="${escapeHtml(p.id)}" ${isSelected ? 'checked' : ''} onchange="toggleSelectProduct('${escapeHtml(p.id)}', this.checked)" title="Pilih ${escapeHtml(p.name)}">
+                    </td>
                     <td class="py-3 px-4 text-center">${imageHtml}</td>
                     <td class="py-3 px-4 text-gray-500 font-medium text-xs">${escapeHtml(p.id)}</td>
                     <td class="py-3 px-4 font-bold text-gray-800">${escapeHtml(p.name)}</td>
@@ -5449,15 +5795,21 @@
                     <td class="py-3 px-4 text-center">
                         <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${p.stock <= 10 ? 'bg-red-100 text-red-600' : 'bg-teal-100 text-sidebar'}">${p.stock}</span>
                     </td>
-                    <td class="py-3 px-4 text-center">
+                    <td class="py-3 px-4 text-center whitespace-nowrap">
                         <div class="inline-flex items-center gap-1.5">
-                            ${isOwner ? `<button onclick="openHppForProduct('${escapeHtml(p.id)}', 'hot')" class="w-8 h-8 rounded-lg bg-teal-50 text-sidebar hover:bg-sidebar hover:text-white transition" title="Atur HPP &amp; Harga dari Kalkulator HPP"><i class="fas fa-calculator text-xs"></i></button>` : ''}
-                            <button onclick="openProductModal('${escapeHtml(p.id)}')" class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition" title="Edit Produk"><i class="fas fa-pen text-xs"></i></button>
-                            <button onclick="deleteProductItem('${escapeHtml(p.id)}')" class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition" title="Hapus Produk"><i class="fas fa-trash-alt text-xs"></i></button>
+                            ${isOwner ? `<button type="button" onclick="openHppForProduct('${escapeHtml(p.id)}', 'hot')" class="w-8 h-8 rounded-lg bg-teal-50 text-sidebar hover:bg-sidebar hover:text-white transition flex items-center justify-center" title="Atur HPP &amp; Harga dari Kalkulator HPP"><i class="fas fa-calculator text-xs"></i></button>` : ''}
+                            <button type="button" onclick="openProductModal('${escapeHtml(p.id)}')" class="px-2.5 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition text-xs font-bold inline-flex items-center gap-1" title="Edit Produk">
+                                <i class="fas fa-pen text-[10px]"></i> <span>Edit</span>
+                            </button>
+                            <button type="button" onclick="deleteProductItem('${escapeHtml(p.id)}')" class="px-2.5 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white border border-red-100 transition text-xs font-bold inline-flex items-center gap-1" title="Hapus Produk">
+                                <i class="fas fa-trash-alt text-[10px]"></i> <span>Hapus</span>
+                            </button>
                         </div>
                     </td>
                 </tr>`;
             }).join('');
+
+            updateBulkDeleteProductsUI();
         }
 
         // --- REPORTS, EDIT, CANCEL & CSV EXPORT ---
@@ -5799,6 +6151,7 @@
             closeCancelTrxModal();
             showToast(`Pesanan ${trx.id} dibatalkan & stok dikembalikan.`, 'info');
             updateGlobalBadges();
+            renderPosLowStockAlert();
             renderReports();
         }
 
@@ -6097,7 +6450,9 @@
 
             closeEditTrxModal();
             showToast(`Pesanan ${trx.id} berhasil diperbarui!`, 'success');
+            notifyLowStockAfterTransaction(trx.items);
             updateGlobalBadges();
+            renderPosLowStockAlert();
             renderReports();
         }
 
