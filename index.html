@@ -234,9 +234,15 @@
                     </button>
                     <div id="portal-api-box" class="hidden mt-2.5 space-y-2 bg-gray-50 p-3 rounded-xl border border-gray-200">
                         <input type="url" id="portal-gas-api-input" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 outline-none focus:ring-2 focus:ring-accent-teal" placeholder="https://script.google.com/macros/s/.../exec">
-                        <button type="button" onclick="savePortalApiUrl()" class="w-full py-2 bg-accent-teal hover:bg-sidebar text-white rounded-lg text-xs font-bold transition">
-                            Simpan &amp; Sinkronkan Database
-                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="testApiConnection('portal-gas-api-input')" class="py-2 bg-white hover:bg-gray-100 text-sidebar border border-teal-200 rounded-lg text-xs font-bold transition">
+                                Tes Koneksi
+                            </button>
+                            <button type="button" onclick="savePortalApiUrl()" class="py-2 bg-accent-teal hover:bg-sidebar text-white rounded-lg text-xs font-bold transition">
+                                Simpan &amp; Sync
+                            </button>
+                        </div>
+                        <p id="portal-api-diag" class="hidden text-[10px] font-semibold leading-snug"></p>
                     </div>
                 </div>
             </form>
@@ -1146,6 +1152,62 @@
                     </div>
                 </section>
 
+                <!-- ==================== 6. EXPENSES VIEW ==================== -->
+                <section id="view-expenses" class="view-section">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 p-5 h-fit">
+                            <h3 class="text-base font-bold text-gray-800 mb-4 border-b border-gray-100 pb-3">Catat Pengeluaran Baru</h3>
+                            <div class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 mb-1">Tanggal</label>
+                                    <input type="date" id="exp-date" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-accent-teal outline-none transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 mb-1">Keterangan</label>
+                                    <input type="text" id="exp-desc" placeholder="Contoh: Beli Es Batu" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-accent-teal outline-none transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 mb-1">Kategori</label>
+                                    <select id="exp-category" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-accent-teal outline-none transition">
+                                        <option value="Bahan Baku Ekstra">Bahan Baku Ekstra</option>
+                                        <option value="Operasional">Operasional (Listrik/Air)</option>
+                                        <option value="Gaji Karyawan">Gaji Karyawan</option>
+                                        <option value="Lain-lain">Lain-lain</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 mb-1">Nominal (Rp)</label>
+                                    <input type="number" id="exp-amount" placeholder="0" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-accent-teal outline-none transition">
+                                </div>
+                                <button onclick="addExpense()" class="w-full py-3 bg-sidebar hover:bg-sidebar-dark text-white rounded-xl font-bold transition shadow-sm mt-2 text-sm">
+                                    Simpan Pengeluaran
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 overflow-hidden flex flex-col">
+                            <div class="p-5 border-b border-gray-100 flex justify-between items-center bg-white">
+                                <h3 class="font-bold text-gray-800 text-base">Riwayat Pengeluaran</h3>
+                                <div class="bg-red-50 text-red-600 px-3.5 py-1 rounded-xl font-bold text-xs" id="exp-total-display">Total: Rp 0</div>
+                            </div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="w-full text-left min-w-[540px]">
+                                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                        <tr>
+                                            <th class="py-3 px-5 font-semibold">Tanggal</th>
+                                            <th class="py-3 px-5 font-semibold">Keterangan</th>
+                                            <th class="py-3 px-5 font-semibold">Kategori</th>
+                                            <th class="py-3 px-5 font-semibold text-right">Nominal</th>
+                                            <th class="py-3 px-5 font-semibold text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="expense-table-body" class="divide-y divide-gray-50 text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- ==================== 6B. MODAL CASH VIEW ==================== -->
                 <section id="view-modalcash" class="view-section">
                     <div class="flex flex-col gap-5">
@@ -1462,9 +1524,15 @@
                                     <p class="text-[11px] text-gray-500 leading-relaxed">
                                         Tempel URL hasil deploy <b>Code.gs</b> (akses: <i>Anyone</i>) agar aplikasi di GitHub Pages terhubung langsung ke Google Sheets Anda.
                                     </p>
-                                    <button type="button" onclick="saveSettingsApiUrl()" class="w-full py-2.5 bg-sidebar hover:bg-sidebar-dark text-white rounded-xl font-bold text-xs transition flex items-center justify-center gap-1.5">
-                                        <i class="fas fa-sync-alt"></i> Simpan URL &amp; Sinkronkan Sekarang
-                                    </button>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <button type="button" onclick="testApiConnection('setting-gas-api-url')" class="py-2.5 bg-white hover:bg-teal-50 text-sidebar border border-teal-200 rounded-xl font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                            <i class="fas fa-vial"></i> Tes Koneksi API
+                                        </button>
+                                        <button type="button" onclick="saveSettingsApiUrl()" class="py-2.5 bg-sidebar hover:bg-sidebar-dark text-white rounded-xl font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                            <i class="fas fa-sync-alt"></i> Simpan &amp; Sinkronkan
+                                        </button>
+                                    </div>
+                                    <p id="setting-api-diag" class="hidden text-[11px] font-semibold leading-relaxed"></p>
                                 </div>
 
                                 <!-- Pengaturan & Uji Cetak Web Bluetooth -->
@@ -2438,18 +2506,51 @@
             return typeof google !== 'undefined' && google.script && google.script.run;
         }
 
+        function normalizeGasApiUrl(rawUrl) {
+            let clean = String(rawUrl || '').trim();
+            if (!clean) return '';
+            // Hapus /u/0/, /u/1/, dll. agar tidak bermasalah saat pengguna punya banyak akun Google
+            clean = clean.replace(/\/macros\/u\/\d+\/s\//i, '/macros/s/');
+            return clean;
+        }
+
+        function validateGasApiUrl(rawUrl) {
+            const url = normalizeGasApiUrl(rawUrl);
+            if (!url) return { valid: true, url: '' };
+            if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(url)) {
+                if (/\/dev(\?.*)?$/i.test(url)) {
+                    return {
+                        valid: false,
+                        error: 'URL masih berakhiran /dev (khusus uji coba). Gunakan URL deployment resmi yang berakhiran /exec!'
+                    };
+                }
+                return {
+                    valid: false,
+                    error: 'URL tidak valid. Pastikan formatnya https://script.google.com/macros/s/.../exec'
+                };
+            }
+            return { valid: true, url };
+        }
+
         function getGasApiUrl() {
             try {
-                const saved = (localStorage.getItem(GAS_API_URL_STORAGE_KEY) || '').trim();
+                // Izinkan konfigurasi otomatis via query param ?api=https://script.google.com/.../exec
+                const params = new URLSearchParams(window.location.search || '');
+                const fromQuery = normalizeGasApiUrl(params.get('api') || '');
+                if (fromQuery && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(fromQuery)) {
+                    localStorage.setItem(GAS_API_URL_STORAGE_KEY, fromQuery);
+                    return fromQuery;
+                }
+                const saved = normalizeGasApiUrl(localStorage.getItem(GAS_API_URL_STORAGE_KEY) || '');
                 if (saved) return saved;
             } catch (e) {
                 // Abaikan jika localStorage dibatasi
             }
-            return (DEFAULT_GAS_API_URL || '').trim();
+            return normalizeGasApiUrl(DEFAULT_GAS_API_URL || '');
         }
 
         function setGasApiUrl(url) {
-            const clean = String(url || '').trim();
+            const clean = normalizeGasApiUrl(url);
             try {
                 if (clean) localStorage.setItem(GAS_API_URL_STORAGE_KEY, clean);
                 else localStorage.removeItem(GAS_API_URL_STORAGE_KEY);
@@ -2461,6 +2562,123 @@
 
         function hasRemoteBackend() {
             return isGAS() || Boolean(getGasApiUrl());
+        }
+
+        function parseGasJsonResponse(responseText) {
+            const trimmed = String(responseText || '').trim();
+            if (!trimmed) {
+                throw new Error('Server Google Apps Script mengembalikan respons kosong.');
+            }
+            if (trimmed.startsWith('<')) {
+                if (/ServiceLogin|accounts\.google\.com|Sign in/i.test(trimmed)) {
+                    throw new Error('Akses ditolak Google. Pastikan Deploy Web App diatur "Who has access: Anyone" (Siapa saja).');
+                }
+                if (/Script function not found|Exception|ReferenceError|TypeError/i.test(trimmed)) {
+                    throw new Error('Terjadi error di Code.gs. Perbarui Code.gs lalu buat New Version pada Deploy -> Manage deployments.');
+                }
+                throw new Error('Respons server bukan JSON (berupa HTML). Cek ulang URL /exec dan akses deployment "Anyone".');
+            }
+            try {
+                return JSON.parse(trimmed);
+            } catch (e) {
+                throw new Error('Gagal membaca JSON dari Google Apps Script.');
+            }
+        }
+
+        function setApiDiagMessage(inputId, msg, isSuccess) {
+            const diagId = inputId === 'portal-gas-api-input' ? 'portal-api-diag' : 'setting-api-diag';
+            const el = document.getElementById(diagId);
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+                return;
+            }
+            el.classList.remove('hidden', 'text-emerald-600', 'text-red-600');
+            el.classList.add(isSuccess ? 'text-emerald-600' : 'text-red-600');
+            el.textContent = msg;
+        }
+
+        async function testApiConnection(inputId) {
+            const input = document.getElementById(inputId);
+            const check = validateGasApiUrl(input?.value || getGasApiUrl());
+            if (!check.valid) {
+                setApiDiagMessage(inputId, check.error, false);
+                showToast(check.error, 'error', 4500);
+                return;
+            }
+            if (!check.url) {
+                const msg = 'Masukkan URL Web App Google Apps Script (/exec) terlebih dahulu.';
+                setApiDiagMessage(inputId, msg, false);
+                showToast(msg, 'error');
+                return;
+            }
+
+            if (input) input.value = check.url;
+            setApiDiagMessage(inputId, 'Menguji koneksi ke Google Sheets...', true);
+
+            try {
+                const sep = check.url.includes('?') ? '&' : '?';
+                const res = await fetch(`${check.url}${sep}action=ping&_t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    credentials: 'omit'
+                });
+                const text = await res.text();
+                const json = parseGasJsonResponse(text);
+                if (!json || json.ok === false) {
+                    throw new Error(json?.error || 'API tidak merespons dengan benar.');
+                }
+                setApiDiagMessage(inputId, 'Koneksi berhasil! Code.gs aktif & siap menyinkronkan Google Sheets.', true);
+                showToast('Koneksi ke Google Sheets berhasil!', 'success');
+            } catch (err) {
+                const msg = err?.message || String(err);
+                setApiDiagMessage(inputId, 'Gagal terhubung: ' + msg, false);
+                showToast('Tes koneksi gagal: ' + msg, 'error', 5000);
+            }
+        }
+
+        function togglePortalApiBox() {
+            const box = document.getElementById('portal-api-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function savePortalApiUrl() {
+            const input = document.getElementById('portal-gas-api-input');
+            const check = validateGasApiUrl(input?.value || '');
+            if (!check.valid) {
+                setApiDiagMessage('portal-gas-api-input', check.error, false);
+                showToast(check.error, 'error', 4500);
+                return;
+            }
+            if (input) input.value = check.url;
+            setGasApiUrl(check.url);
+            if (check.url) {
+                setApiDiagMessage('portal-gas-api-input', '', true);
+                syncFromDatabase(true);
+            } else {
+                updateSyncBadge('preview');
+                showToast('URL API dihapus. Mode pratinjau lokal aktif.', 'info');
+            }
+        }
+
+        function saveSettingsApiUrl() {
+            const input = document.getElementById('setting-gas-api-url');
+            const check = validateGasApiUrl(input?.value || '');
+            if (!check.valid) {
+                setApiDiagMessage('setting-gas-api-url', check.error, false);
+                showToast(check.error, 'error', 4500);
+                return;
+            }
+            if (input) input.value = check.url;
+            setGasApiUrl(check.url);
+            if (check.url) {
+                setApiDiagMessage('setting-gas-api-url', '', true);
+                syncFromDatabase(true);
+            } else {
+                updateSyncBadge('preview');
+                showToast('URL API dihapus. Mode pratinjau lokal aktif.', 'info');
+            }
         }
 
         function updateApiConfigUI() {
@@ -2499,43 +2717,6 @@
             }
         }
 
-        function togglePortalApiBox() {
-            const box = document.getElementById('portal-api-box');
-            if (box) box.classList.toggle('hidden');
-        }
-
-        function savePortalApiUrl() {
-            const input = document.getElementById('portal-gas-api-input');
-            const url = (input?.value || '').trim();
-            if (url && !/^https:\/\/script\.google\.com\//i.test(url)) {
-                showToast('URL harus berupa Web App Google Apps Script (https://script.google.com/.../exec)', 'error');
-                return;
-            }
-            setGasApiUrl(url);
-            if (url) {
-                syncFromDatabase(true);
-            } else {
-                updateSyncBadge('preview');
-                showToast('URL API dihapus. Mode pratinjau lokal aktif.', 'info');
-            }
-        }
-
-        function saveSettingsApiUrl() {
-            const input = document.getElementById('setting-gas-api-url');
-            const url = (input?.value || '').trim();
-            if (url && !/^https:\/\/script\.google\.com\//i.test(url)) {
-                showToast('URL harus berupa Web App Google Apps Script (https://script.google.com/.../exec)', 'error');
-                return;
-            }
-            setGasApiUrl(url);
-            if (url) {
-                syncFromDatabase(true);
-            } else {
-                updateSyncBadge('preview');
-                showToast('URL API dihapus. Mode pratinjau lokal aktif.', 'info');
-            }
-        }
-
         function updateSyncBadge(status) {
             const dot = document.getElementById('sync-status-dot');
             const label = document.getElementById('sync-status-label');
@@ -2569,7 +2750,7 @@
                 state.transactions = data.transactions.map(t => ({
                     ...t,
                     date: new Date(t.date),
-                    businessDate: (t.businessDate && /^\d{4}-\d{2}-\d{2}$/.test(String(t.businessDate).trim()))
+                    businessDate: t.businessDate && /^\d{4}-\d{2}-\d{2}$/.test(String(t.businessDate).trim())
                         ? String(t.businessDate).trim()
                         : toLocalDateStr(t.date)
                 }));
@@ -2602,30 +2783,38 @@
                         // Gunakan kategori default jika gagal parsing
                     }
                 }
-                saveLocalBusinessDayState();
                 syncMissingCategoriesFromProducts();
                 updateBrandingUI();
             }
+            saveLocalBusinessDayState();
+
             if (data.portalAuth) {
                 state.portalAuth = { ...state.portalAuth, ...data.portalAuth };
                 saveLocalPortalAuth();
             }
 
+            updateGlobalBadges();
             if (state.currentUser) {
                 navigate(state.activeView || (state.currentUser.role === 'admin' ? 'dashboard' : 'pos'));
             }
         }
 
+        let gasWriteQueue = Promise.resolve();
+        let pendingGasWrites = 0;
+
         function gasCall(methodName, ...args) {
             if (isGAS()) {
+                pendingGasWrites++;
                 updateSyncBadge('syncing');
                 google.script.run
                     .withSuccessHandler(() => {
-                        updateSyncBadge('connected');
+                        pendingGasWrites = Math.max(0, pendingGasWrites - 1);
+                        if (pendingGasWrites === 0) updateSyncBadge('connected');
                     })
                     .withFailureHandler((err) => {
+                        pendingGasWrites = Math.max(0, pendingGasWrites - 1);
                         updateSyncBadge('error');
-                        showToast('Gagal menyimpan ke Google Sheets: ' + (err?.message || err), 'error');
+                        showToast('Gagal menyimpan ke Google Sheets: ' + (err?.message || err), 'error', 5000);
                     })[methodName](...args);
                 return;
             }
@@ -2633,22 +2822,42 @@
             const apiUrl = getGasApiUrl();
             if (!apiUrl) return;
 
+            pendingGasWrites++;
             updateSyncBadge('syncing');
-            fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: methodName, args: args })
-            })
-                .then(res => res.json())
-                .then(json => {
-                    if (json && json.ok === false) {
-                        throw new Error(json.error || 'Respons API gagal');
+
+            const sendPayload = async () => {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    credentials: 'omit',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: methodName, args: args })
+                });
+                const text = await res.text();
+                const json = parseGasJsonResponse(text);
+                if (!json || json.ok === false) {
+                    throw new Error(json?.error || 'Respons API gagal');
+                }
+                return json;
+            };
+
+            gasWriteQueue = gasWriteQueue
+                .catch(() => {})
+                .then(async () => {
+                    try {
+                        await sendPayload();
+                    } catch (firstErr) {
+                        // Coba ulang sekali jika terjadi gangguan jaringan sementara
+                        await new Promise(resolve => setTimeout(resolve, 600));
+                        await sendPayload();
                     }
-                    updateSyncBadge('connected');
+                    pendingGasWrites = Math.max(0, pendingGasWrites - 1);
+                    if (pendingGasWrites === 0) updateSyncBadge('connected');
                 })
-                .catch(err => {
+                .catch((err) => {
+                    pendingGasWrites = Math.max(0, pendingGasWrites - 1);
                     updateSyncBadge('error');
-                    showToast('Gagal menyimpan ke Google Sheets: ' + (err?.message || err), 'error');
+                    showToast('Gagal menyimpan ke Google Sheets (' + methodName + '): ' + (err?.message || err), 'error', 5500);
                 });
         }
 
@@ -2685,15 +2894,20 @@
                     .withFailureHandler((err) => {
                         hideOverlay();
                         updateSyncBadge('error');
-                        if (showNotif) showToast('Gagal memuat database: ' + (err?.message || err), 'error');
+                        if (showNotif) showToast('Gagal memuat database: ' + (err?.message || err), 'error', 5000);
                     })
                     .getAllData();
                 return;
             }
 
             const sep = apiUrl.includes('?') ? '&' : '?';
-            fetch(`${apiUrl}${sep}action=getAllData&_t=${Date.now()}`)
-                .then(res => res.json())
+            fetch(`${apiUrl}${sep}action=getAllData&_t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow',
+                credentials: 'omit'
+            })
+                .then(res => res.text())
+                .then(text => parseGasJsonResponse(text))
                 .then(json => {
                     hideOverlay();
                     if (!json || json.ok === false) {
@@ -2701,12 +2915,17 @@
                     }
                     updateSyncBadge('connected');
                     applyDatabasePayload(json.data);
+                    setApiDiagMessage('portal-gas-api-input', 'Berhasil tersinkronisasi dengan Google Sheets!', true);
+                    setApiDiagMessage('setting-gas-api-url', 'Berhasil tersinkronisasi dengan Google Sheets!', true);
                     if (showNotif) showToast('Data berhasil disinkronkan dari Google Sheets!', 'success');
                 })
                 .catch(err => {
                     hideOverlay();
                     updateSyncBadge('error');
-                    if (showNotif) showToast('Gagal memuat database dari API: ' + (err?.message || err), 'error');
+                    const errMsg = err?.message || String(err);
+                    setApiDiagMessage('portal-gas-api-input', 'Gagal sinkron: ' + errMsg, false);
+                    setApiDiagMessage('setting-gas-api-url', 'Gagal sinkron: ' + errMsg, false);
+                    if (showNotif) showToast('Gagal memuat database: ' + errMsg, 'error', 5500);
                 });
         }
 
@@ -6797,6 +7016,26 @@
             win.document.open();
             win.document.write(html);
             win.document.close();
+        }
+
+        // --- CANCEL TRANSACTION LOGIC ---
+        function openCancelTrxModal(trxId) {
+            const trx = state.transactions.find(t => t.id === trxId);
+            if (!trx || trx.status === 'cancelled') return;
+
+            state.cancelTargetTrxId = trxId;
+            const totalQty = trx.items.reduce((s, i) => s + i.qty, 0);
+            document.getElementById('cancel-trx-id-label').textContent = trx.id;
+            document.getElementById('cancel-trx-summary').textContent = `${totalQty} Item • ${formatCurrency(trx.total)} (${trx.method})`;
+            document.getElementById('cancel-trx-reason-preset').value = 'Pelanggan tidak jadi pesan';
+            const customInput = document.getElementById('cancel-trx-reason-custom');
+            customInput.value = '';
+            customInput.classList.add('hidden');
+
+            const modal = document.getElementById('cancel-trx-modal');
+            const content = document.getElementById('cancel-trx-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
         }
 
         function closeCancelTrxModal() {
