@@ -1047,15 +1047,15 @@
                         </div>
 
                         <!-- Ringkasan & Pemisah Dana per Metode Pembayaran -->
-                        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-                            <!-- Total Pengeluaran -->
-                            <button type="button" onclick="navigate('expenses')" title="Klik untuk kelola catatan Pengeluaran" class="text-left bg-white p-3.5 rounded-2xl border-2 border-gray-100 shadow-xs transition hover:border-red-300 hover:shadow-sm">
+                        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+                            <!-- Total Semua Metode (Cash + QRIS - Pengeluaran) -->
+                            <button type="button" onclick="setReportMethodFilter('all')" data-method-filter="all" title="Total pendapatan bersih (Cash + QRIS) dikurang Pengeluaran. Klik untuk tampilkan semua metode." class="rep-method-card text-left bg-emerald-50/40 p-3.5 rounded-2xl border-2 border-sidebar shadow-xs transition hover:border-sidebar hover:shadow-sm">
                                 <div class="flex items-center justify-between mb-1.5">
-                                    <span class="text-[11px] font-bold text-red-600 uppercase tracking-wider">Total Pengeluaran</span>
-                                    <span class="w-7 h-7 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-xs"><i class="fas fa-wallet"></i></span>
+                                    <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Semua Metode</span>
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs"><i class="fas fa-calculator"></i></span>
                                 </div>
-                                <div id="report-total-expenses" class="text-base sm:text-lg font-extrabold text-red-600 truncate">Rp 0</div>
-                                <div class="text-[11px] text-gray-400 font-medium mt-0.5"><span id="report-count-expenses">0</span> catatan</div>
+                                <div id="report-total-all-methods" class="text-base sm:text-lg font-extrabold text-emerald-700 truncate">Rp 0</div>
+                                <div class="text-[10px] text-gray-500 font-medium mt-0.5 truncate">(Cash + QRIS) - Biaya</div>
                             </button>
 
                             <!-- Total Dana Cash -->
@@ -1078,6 +1078,16 @@
                                 <div class="text-[11px] text-gray-400 font-medium mt-0.5"><span id="report-count-qris">0</span> transaksi</div>
                             </button>
 
+                            <!-- Total Pengeluaran -->
+                            <button type="button" onclick="navigate('expenses')" title="Klik untuk kelola catatan Pengeluaran" class="text-left bg-white p-3.5 rounded-2xl border-2 border-gray-100 shadow-xs transition hover:border-red-300 hover:shadow-sm">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[11px] font-bold text-red-600 uppercase tracking-wider">Total Pengeluaran</span>
+                                    <span class="w-7 h-7 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-xs"><i class="fas fa-wallet"></i></span>
+                                </div>
+                                <div id="report-total-expenses" class="text-base sm:text-lg font-extrabold text-red-600 truncate">Rp 0</div>
+                                <div class="text-[11px] text-gray-400 font-medium mt-0.5"><span id="report-count-expenses">0</span> catatan</div>
+                            </button>
+
                             <!-- Pesanan Belum Bayar (Bayar Nanti) -->
                             <button type="button" onclick="setReportTab('unpaid')" id="report-card-unpaid" title="Klik untuk melihat daftar Pesanan Belum Bayar" class="text-left bg-white p-3.5 rounded-2xl border-2 border-amber-200/90 shadow-xs transition hover:border-amber-400 hover:shadow-sm">
                                 <div class="flex items-center justify-between mb-1.5">
@@ -1089,7 +1099,7 @@
                             </button>
 
                             <!-- Total Modal Cash -->
-                            <button type="button" onclick="navigate('modalcash')" title="Klik untuk kelola catatan Modal Cash" class="text-left bg-white p-3.5 rounded-2xl border-2 border-gray-100 shadow-xs transition hover:border-accent-orange/60 hover:shadow-sm col-span-2 lg:col-span-1">
+                            <button type="button" onclick="navigate('modalcash')" title="Klik untuk kelola catatan Modal Cash" class="text-left bg-white p-3.5 rounded-2xl border-2 border-gray-100 shadow-xs transition hover:border-accent-orange/60 hover:shadow-sm">
                                 <div class="flex items-center justify-between mb-1.5">
                                     <span class="text-[11px] font-bold text-orange-600 uppercase tracking-wider">Total Modal Cash</span>
                                     <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs"><i class="fas fa-coins"></i></span>
@@ -6377,14 +6387,14 @@
             const activeMethod = state.reportMethodFilter || 'all';
             document.querySelectorAll('.rep-method-card').forEach(card => {
                 const m = card.dataset.methodFilter;
-                card.classList.remove('border-sidebar', 'border-accent-teal', 'border-accent-blue', 'border-accent-orange', 'bg-teal-50/40', 'bg-blue-50/40', 'bg-orange-50/40');
+                card.classList.remove('border-sidebar', 'border-accent-teal', 'border-accent-blue', 'border-accent-orange', 'bg-teal-50/40', 'bg-blue-50/40', 'bg-orange-50/40', 'bg-emerald-50/40');
                 card.classList.add('border-gray-100', 'bg-white');
 
                 if (m === activeMethod) {
                     card.classList.remove('border-gray-100', 'bg-white');
                     if (activeMethod === 'Cash') card.classList.add('border-accent-teal', 'bg-teal-50/40');
                     else if (activeMethod === 'QRIS') card.classList.add('border-accent-blue', 'bg-blue-50/40');
-                    else card.classList.add('border-sidebar', 'bg-white');
+                    else card.classList.add('border-sidebar', 'bg-emerald-50/40');
                 }
             });
         }
@@ -6392,7 +6402,7 @@
         function setReportMethodFilter(method) {
             const nextMethod = (state.reportMethodFilter === method && method !== 'all') ? 'all' : method;
             state.reportMethodFilter = nextMethod;
-            if (state.reportTab === 'unpaid' && nextMethod !== 'all') {
+            if ((state.reportTab === 'unpaid' || state.reportTab === 'closing') && nextMethod !== 'all') {
                 state.reportTab = 'completed';
                 updateReportTabButtonsUI('completed');
             }
@@ -6485,52 +6495,36 @@
             return list;
         }
 
-        function updateOperationalDayBanner() {
-            const activeBizDate = getActiveBusinessDate();
-            const realTodayStr = toLocalDateStr(new Date());
-            const bizDateEl = document.getElementById('report-active-biz-date');
-            const midnightBadge = document.getElementById('report-after-midnight-badge');
-
-            if (bizDateEl) {
-                bizDateEl.textContent = formatDateStrLong(activeBizDate);
-            }
-            if (midnightBadge) {
-                if (realTodayStr > activeBizDate) {
-                    midnightBadge.classList.remove('hidden');
-                } else {
-                    midnightBadge.classList.add('hidden');
-                }
-            }
-        }
-
         function renderReports() {
             const tbody = document.getElementById('transaction-table-body');
             if (!tbody) return;
 
-            updateOperationalDayBanner();
-
             const activeBizDate = getActiveBusinessDate();
+            const realTodayStr = toLocalDateStr(new Date());
+
+            // Perbarui Banner Hari Operasional Aktif
+            const activeBizDateEl = document.getElementById('report-active-biz-date');
+            if (activeBizDateEl) {
+                activeBizDateEl.textContent = formatDateStrLong(activeBizDate);
+            }
+            const afterMidnightBadge = document.getElementById('report-after-midnight-badge');
+            if (afterMidnightBadge) {
+                if (realTodayStr > activeBizDate) afterMidnightBadge.classList.remove('hidden');
+                else afterMidnightBadge.classList.add('hidden');
+            }
+
             if (state.reportFilterMode === 'today') {
                 state.reportSelectedDate = activeBizDate;
                 const picker = document.getElementById('report-date-picker');
-                if (picker) picker.value = state.reportSelectedDate;
+                if (picker) picker.value = activeBizDate;
+            } else if (!state.reportSelectedDate && state.reportFilterMode !== 'all') {
+                state.reportSelectedDate = activeBizDate;
+                const picker = document.getElementById('report-date-picker');
+                if (picker) picker.value = activeBizDate;
             }
 
-            updateReportTabButtonsUI(state.reportTab || 'completed');
-
-            const trxSection = document.getElementById('reports-trx-section');
-            const closingSection = document.getElementById('reports-closing-section');
-            const badgeClosing = document.getElementById('tab-count-closing');
-            if (badgeClosing) badgeClosing.textContent = (state.closingLogs || []).length;
-
-            if (state.reportTab === 'closing') {
-                trxSection?.classList.add('hidden');
-                closingSection?.classList.remove('hidden');
-                renderClosingHistory();
-            } else {
-                trxSection?.classList.remove('hidden');
-                closingSection?.classList.add('hidden');
-            }
+            const currentTab = state.reportTab || 'completed';
+            updateReportTabButtonsUI(currentTab);
 
             const dateFilterStr = state.reportFilterMode === 'all'
                 ? null
@@ -6545,9 +6539,24 @@
             const badgeComp = document.getElementById('tab-count-completed');
             const badgeUnpaid = document.getElementById('tab-count-unpaid');
             const badgeCanc = document.getElementById('tab-count-cancelled');
+            const badgeClosing = document.getElementById('tab-count-closing');
             if (badgeComp) badgeComp.textContent = completedList.length;
             if (badgeUnpaid) badgeUnpaid.textContent = unpaidList.length;
             if (badgeCanc) badgeCanc.textContent = cancelledList.length;
+            if (badgeClosing) badgeClosing.textContent = (state.closingLogs || []).length;
+
+            // Tampilkan bagian Transaksi atau Riwayat Tutup Buku sesuai tab aktif
+            const trxSection = document.getElementById('reports-trx-section');
+            const closingSection = document.getElementById('reports-closing-section');
+            if (currentTab === 'closing') {
+                trxSection?.classList.add('hidden');
+                closingSection?.classList.remove('hidden');
+                renderClosingHistory();
+                return;
+            } else {
+                trxSection?.classList.remove('hidden');
+                closingSection?.classList.add('hidden');
+            }
 
             let cashTotal = 0, cashCount = 0;
             let qrisTotal = 0, qrisCount = 0;
@@ -6567,7 +6576,9 @@
 
             const targetReportDate = state.reportSelectedDate || activeBizDate;
             const matchesReportDate = (dateVal) => {
-                return normalizeDateOnlyStr(dateVal) === targetReportDate;
+                const s = String(dateVal || '').trim();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s === targetReportDate;
+                return toLocalDateStr(s) === targetReportDate;
             };
 
             const filteredExpenses = state.reportFilterMode === 'all'
@@ -6582,7 +6593,16 @@
             const modalCashTotal = filteredModals.reduce((sum, mc) => sum + (Number(mc.amount) || 0), 0);
             const modalCashCount = filteredModals.length;
 
+            // Total bersih semua metode: (Total Cash + Total QRIS) - Total Pengeluaran
+            const allMethodsNetTotal = (cashTotal + qrisTotal) - expensesTotal;
+
             const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('report-total-all-methods', formatCurrency(allMethodsNetTotal));
+            const allMethodsEl = document.getElementById('report-total-all-methods');
+            if (allMethodsEl) {
+                allMethodsEl.classList.remove('text-emerald-700', 'text-red-600');
+                allMethodsEl.classList.add(allMethodsNetTotal < 0 ? 'text-red-600' : 'text-emerald-700');
+            }
             setTxt('report-total-expenses', formatCurrency(expensesTotal));
             setTxt('report-count-expenses', expensesCount);
             setTxt('report-total-cash', formatCurrency(cashTotal));
@@ -6593,6 +6613,8 @@
             setTxt('report-count-unpaid', unpaidList.length);
             setTxt('report-total-modalcash', formatCurrency(modalCashTotal));
             setTxt('report-count-modalcash', modalCashCount);
+
+            updateReportMethodCardsUI();
 
             const filtered = getFilteredReportTransactions();
             const totalNominal = filtered.reduce((sum, t) => sum + t.total, 0);
